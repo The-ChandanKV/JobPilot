@@ -1,0 +1,163 @@
+/* Shared resume styles: used by the live preview and by headless-browser PDF output. */
+
+.resume-page {
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #18212b;
+  font-family: "Calibri", "Carlito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.27;
+  padding: 0.5in 0.58in 0.46in;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.resume-page.paper-letter { width: 8.5in; min-height: 11in; }
+.resume-page.paper-a4 { width: 210mm; min-height: 297mm; }
+.resume-page.resume-size-11 { font-size: 11pt; }
+.resume-page.resume-size-12 { font-size: 12pt; }
+
+.resume-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.resume-page p { margin: 0 0 3pt; }
+
+/* Header block */
+.resume-page .latex-center {
+  text-align: center;
+  margin: 0 0 3pt;
+}
+.resume-page .latex-center-line {
+  margin: 0;
+  line-height: 1.2;
+}
+.resume-page .latex-Huge {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24pt;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #111827;
+}
+.resume-page .latex-huge { font-size: 20pt; line-height: 1.15; }
+.resume-page .latex-LARGE { font-size: 16.5pt; line-height: 1.18; }
+.resume-page .latex-Large { font-size: 14pt; line-height: 1.2; }
+.resume-page .latex-large { font-size: 11.4pt; line-height: 1.25; color: #263442; }
+.resume-page .latex-small { font-size: 9.1pt; line-height: 1.35; color: #25313d; }
+.resume-page .latex-footnotesize { font-size: 8.5pt; }
+.resume-page .latex-scriptsize { font-size: 7.8pt; }
+.resume-page .latex-tiny { font-size: 7pt; }
+.resume-page .latex-normalsize { font-size: 1em; }
+
+/* Section headings */
+.resume-page h2.latex-section,
+.resume-page .latex-heading {
+  font-family: inherit;
+  font-size: 10.6pt;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #111827;
+  border-bottom: 1.15px solid #273442;
+  margin: 10pt 0 4pt;
+  padding: 0 0 1.8pt;
+  line-height: 1.25;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.resume-page h3.latex-heading {
+  font-size: 10.4pt;
+  letter-spacing: 0.04em;
+  margin: 8pt 0 3pt;
+  border-bottom: 0.8px solid #9aa5b1;
+}
+.resume-page h4.latex-heading {
+  font-size: 10.1pt;
+  margin: 6pt 0 2pt;
+  border-bottom: 0;
+}
+.resume-page .latex-center + h2.latex-section { margin-top: 9pt; }
+
+/* Lines and alignment */
+.resume-page .latex-line {
+  margin: 0 0 2.1pt;
+  min-height: 1em;
+}
+.resume-page .latex-hfill-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14pt;
+  width: 100%;
+}
+.resume-page .latex-hfill-line > span:first-child { flex: 1 1 auto; min-width: 0; }
+.resume-page .latex-hfill-right {
+  flex: 0 0 auto;
+  text-align: right;
+  white-space: nowrap;
+  color: #1f2b37;
+}
+.resume-page .latex-vspace { height: 3pt; }
+.resume-page .latex-rule {
+  border: 0;
+  border-top: 0.6pt solid #394652;
+  margin: 2pt 0 4pt;
+}
+
+/* Lists */
+.resume-page ul.latex-list,
+.resume-page ol.latex-list {
+  margin: 1.5pt 0 2pt;
+  padding-left: 1.15em;
+}
+.resume-page ul.latex-itemize { list-style: disc outside; }
+.resume-page ol.latex-enumerate { list-style: decimal outside; }
+.resume-page li {
+  margin: 0 0 1.4pt;
+  padding-left: 0.1em;
+}
+.resume-page li > .latex-line { margin-bottom: 1.1pt; }
+.resume-page li > .latex-line:last-child { margin-bottom: 0; }
+.resume-page li::marker { color: #3d4a57; }
+.resume-page .latex-item-label { font-weight: 700; }
+.resume-page .latex-list .latex-list { margin: 1pt 0 1pt; }
+
+/* Inline */
+.resume-page strong { font-weight: 700; color: #111827; }
+.resume-page em { font-style: italic; }
+.resume-page code {
+  font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 0.93em;
+}
+.resume-page .latex-textsc { font-variant: small-caps; letter-spacing: 0.02em; }
+.resume-page .hfill-gap { display: inline-block; }
+
+/* Imported LaTeX that we flatten instead of dropping */
+.resume-page .latex-env,
+.resume-page .latex-tabular-flat { margin: 0 0 3pt; }
+.resume-page pre.latex-pre {
+  font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 8.2pt;
+  white-space: pre-wrap;
+  margin: 2pt 0 4pt;
+}
+.resume-page .latex-center .latex-line { margin-bottom: 2pt; }
+
+/* Print / PDF */
+@page { margin: 0; }
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .resume-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+.latex-page-break { break-after: page; page-break-after: always; }

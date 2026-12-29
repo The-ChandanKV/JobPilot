@@ -1,0 +1,31 @@
+{
+  "name": "jobpilot-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local resume import, technical job discovery, one-page tailoring and user-controlled applications.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-timeout=60000 tests/*.test.js",
+    "test:ui": "node --test tests/ui.test.js",
+    "test:unit": "node --test --test-timeout=30000 tests/salary.test.js tests/matcher.test.js tests/latex.test.js tests/jobs.test.js",
+    "test:pdf": "node --test --test-timeout=120000 tests/pdf.test.js",
+    "test:server": "node --test --test-timeout=30000 tests/server.test.js",
+    "test:extension": "node --test --test-timeout=60000 tests/extension.test.js",
+    "test:e2e": "node --test --test-timeout=60000 tests/e2e.test.js"
+  },
+  "optionalDependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

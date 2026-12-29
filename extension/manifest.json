@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "JobPilot Autofill Helper",
+  "version": "1.0.0",
+  "description": "Fills job application fields only when you click its toolbar icon. You always review and submit yourself.",
+  "minimum_chrome_version": "102",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxwdkF0LVaX1uSZ6AH0zEOQXXj1gl5//WjzfojA2Yknx7Wfiawf3L5DSE6/fjcr31x1FyQxqkBLnZEQ2IJDW1gykBXq2MYOP/PFC+8SZTkIZ9oUBLJQ2JypdTorqJ9f+0sZd1tZfYjZS4Q/MUNUnHtwFCK5p5+jmfoM1KoGsJ/JPTJc4kcqLA5rP5xg201BPtokGsRU9hgvYWmjbDZd33uSGNMAIgCHHkU2W+S54VbV0nmAeTU0Ra7KGNjcKcN26E7yXEJZq6Fah2axXKor6OLmjwVXEHvW4+RuEzRh6nIVjG43YvX6oVoDmr5J75dm72GU9WdTFUiasatv/3Dv9LyQIDAQAB",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Review this job application with JobPilot",
+    "default_popup": "popup.html"
+  },
+  "externally_connectable": {
+    "matches": ["http://127.0.0.1/*", "http://localhost/*"]
+  }
+}

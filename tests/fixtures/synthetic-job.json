@@ -1,0 +1,16 @@
+{
+  "_synthetic": "Fictional sample job for tests and the in-app demo. Company, title suffix-free name and URL are invented.",
+  "id": "sample-synthetic-python-platform",
+  "title": "Senior Python Platform Engineer",
+  "company": "Acme Data Works (Synthetic)",
+  "location": "Remote (US)",
+  "remote": true,
+  "employmentType": "Full-time",
+  "salary": "",
+  "url": "https://example.test/jobs/senior-python-platform-engineer",
+  "source": "sample",
+  "sourceLabel": "Synthetic sample",
+  "publishedAt": "2026-01-15",
+  "tags": ["Python", "FastAPI", "PostgreSQL", "Docker", "Apache Airflow", "dbt"],
+  "description": "About the role\nAcme Data Works is hiring a Senior Python Platform Engineer to build and operate the backend services behind our analytics platform. You will work with product and data teammates to deliver reliable APIs, improve data pipelines, and keep production systems observable.\n\nWhat you will do\n- Design and ship Python services with FastAPI and PostgreSQL.\n- Build and maintain REST APIs used by internal and external products.\n- Develop batch data pipelines with Apache Airflow and dbt, and improve testing and CI/CD practices.\n- Containerize services with Docker and use Redis for caching where it helps.\n- Write SQL, partner with analysts on Tableau reporting, and contribute to Agile planning and code review.\n- Support production services and help the team improve observability.\n\nWhat we are looking for\n- Strong Python and SQL skills with production experience in FastAPI or Flask.\n- Experience with PostgreSQL, Docker, REST APIs, Apache Airflow, dbt, Redis, Git, and automated testing.\n- Familiarity with Kubernetes, Terraform, AWS, Kafka, and GraphQL is a plus.\n- Clear written communication and comfort working with distributed teams."
+}

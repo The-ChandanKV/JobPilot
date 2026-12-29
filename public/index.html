@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="JobPilot: privacy-first local job search, truthful resume tailoring, verified one-page PDFs, and manual application tracking.">
+  <title>JobPilot — Local job search &amp; application desk</title>
+  <link rel="stylesheet" href="/resume.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" data-nav="find" aria-label="JobPilot home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#143c3f"></rect>
+          <path d="M6.8 17.6 25.4 7.8l-5.3 17.1-4.2-6.6-9.1-0.7Z" fill="#f0bd5e"></path>
+          <path d="m15.9 18.3 9.5-10.5" stroke="#143c3f" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-text">JobPilot</span>
+      </button>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn" data-nav="profile"><span class="nav-num">1</span> Profile</button>
+        <button type="button" class="nav-btn" data-nav="find"><span class="nav-num">2</span> Find jobs</button>
+        <button type="button" class="nav-btn" data-nav="tailor"><span class="nav-num">3</span> Tailor &amp; PDF</button>
+        <button type="button" class="nav-btn" data-nav="applications"><span class="nav-num">4</span> Applications</button>
+        <button type="button" class="nav-btn" data-nav="help">Help</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="helperChip" class="chip chip-helper" title="Browser helper status — click for setup">
+          <span class="status-dot" id="helperDot"></span><span id="helperChipText">Autofill helper</span>
+        </button>
+        <button type="button" id="privacyBtn" class="chip chip-local" title="What stays local and what leaves your computer">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 3 3.4v4.2c0 3.1 2.1 5.7 5 6.9 2.9-1.2 5-3.8 5-6.9V3.4L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path><path d="m5.7 8 1.6 1.6 3-3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Local only
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="app-main" tabindex="-1">
+
+    <!-- ============================== PROFILE ============================== -->
+    <section id="view-profile" class="view" data-view="profile" aria-labelledby="profileHeading">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Step 1 · Your facts</p>
+          <h1 id="profileHeading">Your facts, in one local place</h1>
+          <p class="lede">Paste your resume LaTeX and enter the facts JobPilot may use. Matching and tailoring use these facts only. Everything here is saved in this browser — never sent with a job search.</p>
+        </div>
+        <div class="view-actions">
+          <span id="profileSaved" class="saved-note" aria-live="polite">Saved locally</span>
+          <button type="button" id="demoBtn" class="btn btn-ghost btn-sm">Load synthetic demo</button>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <form id="profileForm" class="profile-main stack" autocomplete="off" novalidate>
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Contact &amp; headline</h2>
+                <p class="card-sub">Used on the resume header and for autofill. Use an email and phone you actually check.</p>
+              </div>
+            </div>
+            <div class="form-grid form-grid-2">
+              <label class="field"><span>Full name</span><input type="text" data-p="contact.fullName" maxlength="120" placeholder="Jordan Avery" autocomplete="off"></label>
+              <label class="field"><span>Email</span><input type="email" data-p="contact.email" maxlength="160" placeholder="you@example.com" autocomplete="off"></label>
+              <label class="field field-span-2"><span>Headline</span><input type="text" data-p="contact.headline" maxlength="160" placeholder="Backend engineer building reliable Python services" autocomplete="off"></label>
+              <label class="field"><span>Phone</span><input type="tel" data-p="contact.phone" maxlength="60" placeholder="+1 555 010 0042" autocomplete="off"></label>
+              <label class="field"><span>Location</span><input type="text" data-p="contact.location" maxlength="140" placeholder="Portland, OR" autocomplete="off"></label>
+              <label class="field"><span>LinkedIn URL</span><input type="url" data-p="contact.linkedin" maxlength="300" placeholder="https://www.linkedin.com/in/you" autocomplete="off"></label>
+              <label class="field"><span>GitHub URL</span><input type="url" data-p="contact.github" maxlength="300" placeholder="https://github.com/you" autocomplete="off"></label>
+              <label class="field field-span-2"><span>Portfolio / website <em>optional</em></span><input type="url" data-p="contact.website" maxlength="300" placeholder="https://your-site.example" autocomplete="off"></label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Professional summary</h2>
+                <p class="card-sub">Facts about your experience, written in your own words. Tailoring keeps this text and may add one line of already-proven matched skills.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="sr-only">Professional summary</span>
+              <textarea data-p="summary" rows="4" maxlength="1800" placeholder="Backend engineer with 6+ years of experience building Python services and data pipelines…"></textarea>
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Skills</h2>
+                <p class="card-sub">Group skills by category. Only skills listed here are reordered for a role; nothing new is added.</p>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="addSkillBtn">+ Add category</button>
+            </div>
+            <div id="skillsList" class="repeat-list" data-list="skills"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Experience</h2>
+                <p class="card-sub">Most recent role first. Put one achievement per line; JobPilot reorders bullets by relevance but never rewrites the facts.</p>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="addExperienceBtn">+ Add role</button>
+            </div>
+            <div id="experienceList" class="repeat-list" data-list="experience"></div>
+          </section>
+
+          <div class="two-col">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Projects</h2>
+                  <p class="card-sub">Optional. Relevant projects are kept first; low-relevance ones may be dropped when fitting one page.</p>
+                </div>
+                <button type="button" class="btn btn-small btn-secondary" id="addProjectBtn">+ Add project</button>
+              </div>
+              <div id="projectsList" class="repeat-list" data-list="projects"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Education</h2>
+                  <p class="card-sub">Degree, institution, dates, and any details you want shown.</p>
+                </div>
+                <button type="button" class="btn btn-small btn-secondary" id="addEducationBtn">+ Add education</button>
+              </div>
+              <div id="educationList" class="repeat-list" data-list="education"></div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Certifications</h2>
+                <p class="card-sub">Optional. Each certification is shown on its own line so nothing runs together.</p>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="addCertBtn">+ Add certification</button>
+            </div>
+            <div id="certificationsList" class="repeat-list" data-list="certifications"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Application answers <span class="optional-tag">optional</span></h2>
+                <p class="card-sub">Stored only in this browser and handed to the helper only when you press the apply button. Leave anything blank that you would rather answer yourself.</p>
+              </div>
+            </div>
+            <div class="form-grid form-grid-3">
+              <label class="field"><span>Legally authorized to work?</span>
+                <select data-p="answers.legallyAuthorizedToWork"><option value="">Prefer to answer myself</option><option value="Yes">Yes</option><option value="No">No</option></select>
+              </label>
+              <label class="field"><span>Require visa sponsorship?</span>
+                <select data-p="answers.requiresSponsorship"><option value="">Prefer to answer myself</option><option value="Yes">Yes</option><option value="No">No</option></select>
+              </label>
+              <label class="field"><span>Willing to relocate?</span>
+                <select data-p="answers.willingToRelocate"><option value="">Prefer to answer myself</option><option value="Yes">Yes</option><option value="No">No</option></select>
+              </label>
+              <label class="field"><span>Notice period</span><input type="text" data-p="answers.noticePeriod" maxlength="120" placeholder="e.g. 4 weeks" autocomplete="off"></label>
+              <label class="field"><span>Desired salary</span><input type="text" data-p="answers.desiredSalary" maxlength="120" placeholder="e.g. USD 125,000" autocomplete="off"></label>
+              <label class="field"><span>Available start date</span><input type="text" data-p="answers.availableStartDate" maxlength="60" placeholder="e.g. 2026-02-02" autocomplete="off"></label>
+              <label class="field field-span-2"><span>Street address <em>optional</em></span><input type="text" data-p="answers.addressLine1" maxlength="160" placeholder="Only if you want it autofilled" autocomplete="off"></label>
+              <label class="field"><span>Address line 2 <em>optional</em></span><input type="text" data-p="answers.addressLine2" maxlength="160" autocomplete="off"></label>
+              <label class="field"><span>City</span><input type="text" data-p="answers.city" maxlength="100" placeholder="Portland" autocomplete="off"></label>
+              <label class="field"><span>State / region</span><input type="text" data-p="answers.region" maxlength="100" placeholder="OR" autocomplete="off"></label>
+              <label class="field"><span>Postal code</span><input type="text" data-p="answers.postalCode" maxlength="30" placeholder="97205" autocomplete="off"></label>
+              <label class="field"><span>Country</span><input type="text" data-p="answers.country" maxlength="100" placeholder="United States" autocomplete="off"></label>
+            </div>
+            <p class="fine-note">JobPilot never asks for or autofills passwords, payment data, government IDs, demographics, cover letters, or custom essay answers.</p>
+          </section>
+        </form>
+
+        <aside class="profile-side stack" aria-label="Resume source and readiness">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Resume LaTeX</h2>
+                <p class="card-sub">Keep your original source here. You can also use it as the starting point for the editor after tailoring.</p>
+              </div>
+            </div>
+            <label class="field">
+              <span class="sr-only">Resume LaTeX source</span>
+              <textarea id="sourceLatex" class="code-area" data-p="sourceLatex" rows="13" spellcheck="false" placeholder="Paste your resume LaTeX here…"></textarea>
+            </label>
+            <div class="inline-actions">
+              <button type="button" id="importLatexBtn" class="btn btn-primary btn-small">Extract facts from LaTeX</button>
+              <label class="btn btn-ghost btn-small file-btn">Load .tex file<input type="file" id="latexFileInput" accept=".tex,.txt,text/plain" hidden></label>
+            </div>
+            <p class="fine-note">Extraction is a local heuristic for contact details, summary, and skills only. It never uploads the file. Review what it finds before applying.</p>
+            <p class="fine-note"><strong>Complex LaTeX?</strong> Custom macros, packages, and multi-column layouts may not render in the built-in preview. A local <code>pdflatex</code>/<code>xelatex</code> installation is used automatically when present (never installed by JobPilot).</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Ready to tailor?</h2>
+                <p class="card-sub">A quick check of the facts the engine needs.</p>
+              </div>
+            </div>
+            <ul id="readinessList" class="check-list"></ul>
+            <div class="paper-setting">
+              <label class="field"><span>PDF paper size</span>
+                <select id="paperSelect"><option value="letter">US Letter (8.5 × 11 in)</option><option value="a4">A4 (210 × 297 mm)</option></select>
+              </label>
+              <p class="fine-note">Applies the next time you click <strong>Tailor from my facts</strong>. Hand-edited LaTeX uses its own document class.</p>
+            </div>
+          </section>
+
+          <section class="card card-quiet">
+            <h2 class="h-small">Local by design</h2>
+            <p class="card-sub">Your profile lives in <code>localStorage</code> for this address (<code>127.0.0.1</code>). There is no account, no telemetry, no external AI, and no server-side database. <button type="button" class="link-btn" data-open-privacy>See exactly what leaves your computer</button>.</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== FIND JOBS ============================== -->
+    <section id="view-find" class="view" data-view="find" aria-labelledby="findHeading" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Step 2 · Search</p>
+          <h1 id="findHeading">Find roles worth your time</h1>
+          <p class="lede">Search public job-board APIs, a web search, or a job URL you already have. Match scores are calculated locally from your facts — your profile is never part of a search request.</p>
+        </div>
+      </div>
+
+      <section class="card search-card">
+        <form id="searchForm" class="search-form" autocomplete="off" novalidate>
+          <label class="field search-q"><span>Role, skills, or title</span><input type="text" id="searchQuery" maxlength="160" placeholder="e.g. Python backend engineer" autocomplete="off"></label>
+          <label class="field search-loc"><span>Location <em>optional</em></span><input type="text" id="searchLocation" maxlength="100" placeholder="e.g. United States" autocomplete="off"></label>
+          <fieldset class="source-field">
+            <legend>Public sources</legend>
+            <div class="source-pills">
+              <label class="source-pill"><input type="checkbox" name="source" value="remotive" checked><span>Remotive</span></label>
+              <label class="source-pill"><input type="checkbox" name="source" value="arbeitnow" checked><span>Arbeitnow</span></label>
+              <label class="source-pill"><input type="checkbox" name="source" value="jobicy" checked><span>Jobicy</span></label>
+              <label class="source-pill"><input type="checkbox" name="source" value="web" checked><span>Web search</span></label>
+            </div>
+          </fieldset>
+          <button type="submit" id="searchBtn" class="btn btn-primary search-btn">Search public sources</button>
+        </form>
+        <p class="search-privacy"><span class="privacy-dot"></span> Only the keywords, optional location, selected source names, and result limit leave this computer. No profile fields, resume text, or application answers are included.</p>
+        <div id="searchError" class="alert alert-error" role="alert" hidden></div>
+        <div id="networkReceipt" class="receipt" hidden></div>
+
+        <details class="manual-details" id="manualDetails">
+          <summary>Add a job by URL or paste its details manually</summary>
+          <div class="manual-url-row">
+            <label class="field grow"><span>Job posting URL</span><input type="url" id="manualUrl" maxlength="2048" placeholder="https://company.example/careers/role" autocomplete="off"></label>
+            <button type="button" id="importUrlBtn" class="btn btn-secondary">Import job from URL</button>
+          </div>
+          <div id="manualUrlError" class="alert alert-error" role="alert" hidden></div>
+          <p class="fine-note">Some sites block automated page reading (HTTP 403, login walls, or bot checks). JobPilot never bypasses those — when that happens, open the posting yourself and paste the details below.</p>
+          <form id="manualJobForm" class="manual-grid" autocomplete="off" novalidate>
+            <label class="field"><span>Job title</span><input type="text" id="manualTitle" maxlength="180" placeholder="Senior Python Engineer" autocomplete="off"></label>
+            <label class="field"><span>Company</span><input type="text" id="manualCompany" maxlength="140" placeholder="Company name" autocomplete="off"></label>
+            <label class="field"><span>Location <em>optional</em></span><input type="text" id="manualLocation" maxlength="140" placeholder="Remote / City, Country" autocomplete="off"></label>
+            <label class="field"><span>Application URL <em>optional</em></span><input type="url" id="manualJobUrl" maxlength="2048" placeholder="https://company.example/careers/apply" autocomplete="off"></label>
+            <label class="field field-span-2"><span>Job description</span><textarea id="manualDescription" rows="5" maxlength="28000" placeholder="Paste the full job description so matching and tailoring use the real requirements."></textarea></label>
+            <div class="field-span-2 inline-actions"><button type="submit" class="btn btn-secondary">Add pasted job</button><span class="fine-note">Saved only in this tab’s results until you tailor or track it.</span></div>
+          </form>
+        </details>
+      </section>
+
+      <div id="searchStatus" class="search-status" hidden></div>
+      <div id="searchDiagnostics" class="diag-row" hidden></div>
+      <div id="resultsMeta" class="results-meta" hidden></div>
+      <div id="jobResults" class="job-grid"></div>
+      <div id="findEmpty" class="empty-state card">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h2 id="emptyTitle">No jobs loaded yet</h2>
+        <p id="emptyText">Press <strong>Search public sources</strong>, import a job URL, or paste a job description. You can also load the synthetic demo from your Profile to see the full workflow offline.</p>
+        <div class="inline-actions centered">
+          <button type="button" class="btn btn-primary" id="emptyLoadDemoBtn">Load synthetic demo</button>
+          <button type="button" class="btn btn-ghost" data-nav="profile">Go to Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== TAILOR ============================== -->
+    <section id="view-tailor" class="view" data-view="tailor" aria-labelledby="tailorHeading" hidden>
+      <div id="tailorEmpty" class="empty-state card" hidden>
+        <div class="empty-icon" aria-hidden="true">✎</div>
+        <h2>Choose a job to tailor for</h2>
+        <p>Search for a role or open a saved application, then JobPilot will build a one-page resume using only facts from your profile.</p>
+        <div class="inline-actions centered">
+          <button type="button" class="btn btn-primary" data-nav="find">Find jobs</button>
+          <button type="button" class="btn btn-ghost" data-nav="applications">Open Applications</button>
+        </div>
+      </div>
+
+      <div id="tailorContent" hidden>
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Step 3 · Tailor, verify, apply</p>
+            <h1 id="tailorHeading">Tailor the facts, verify one page, apply on the company site</h1>
+            <p class="lede">Tailoring only reorders and selects facts you already entered. Compiling checks the actual PDF page count. JobPilot never submits an application for you.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="btn btn-ghost btn-sm" data-nav="find">Choose another job</button>
+          </div>
+        </div>
+
+        <div id="jobContext" class="job-context card"></div>
+
+        <div class="tailor-layout">
+          <div class="tailor-work stack">
+            <section class="card" id="matchCard" aria-live="polite"></section>
+
+            <section class="card editor-card">
+              <div class="card-head editor-head">
+                <div>
+                  <h2>Resume source</h2>
+                  <p class="card-sub">Generated LaTeX is editable. Changes mark the PDF as stale until you compile again.</p>
+                </div>
+                <div class="editor-actions">
+                  <button type="button" id="tailorBtn" class="btn btn-accent btn-small">Tailor from my facts</button>
+                  <button type="button" id="compileBtn" class="btn btn-secondary btn-small">Compile &amp; verify</button>
+                </div>
+              </div>
+              <label class="field">
+                <span class="sr-only">Editable resume LaTeX source</span>
+                <textarea id="resumeSource" class="code-area resume-editor" rows="24" spellcheck="false" placeholder="Click “Tailor from my facts” to generate an editable resume, or paste your own LaTeX here and compile it."></textarea>
+              </label>
+              <div id="renderWarnings" class="notice notice-warn" hidden></div>
+              <div id="compileStatus" class="compile-status" role="status" aria-live="polite"></div>
+              <div id="fitReport" class="notice fit-report" role="status" aria-live="polite" hidden></div>
+            </section>
+
+            <section class="card submit-card" id="submitCard">
+              <div class="card-head">
+                <div>
+                  <h2>Submit on the company site</h2>
+                  <p class="card-sub">The final step happens on the company’s own application page. JobPilot opens it; you review, upload, and submit.</p>
+                </div>
+              </div>
+
+              <div class="step-list">
+                <div class="step-row"><span class="step-num">1</span><div><strong>Download your verified one-page PDF</strong><span>If the employer asks for a resume file, attach it on their form yourself — browsers do not let helpers upload files.</span></div></div>
+                <div class="step-row"><span class="step-num">2</span><div><strong>Open the company site &amp; autofill</strong><span>If the JobPilot helper is installed, this stages your facts for 15 minutes. Click the JobPilot icon in your browser toolbar on the application page to fill matching fields.</span></div></div>
+                <div class="step-row"><span class="step-num">3</span><div><strong>Review every field, then submit on their site</strong><span>JobPilot never presses Submit, bypasses login or CAPTCHA, uploads files, or fills custom essays.</span></div></div>
+                <div class="step-row"><span class="step-num">4</span><div><strong>Confirm submission here yourself</strong><span>Tracking stays at “Opened — awaiting your submission” until you explicitly confirm.</span></div></div>
+              </div>
+
+              <div class="submit-form">
+                <label class="field"><span>Application page URL <em>direct company / ATS link preferred</em></span>
+                  <input type="url" id="applicationUrl" maxlength="2048" placeholder="https://company.example/careers/apply" autocomplete="off">
+                </label>
+                <p class="fine-note">If the posting is on an aggregator, replace this with the direct company or ATS form URL so the helper lands on the actual application fields.</p>
+
+                <div id="helperInline" class="helper-inline"></div>
+
+                <ul id="submitChecklist" class="check-list compact"></ul>
+
+                <div class="submit-actions">
+                  <button type="button" id="openSiteBtn" class="btn btn-primary btn-lg" disabled>Open company site to apply</button>
+                  <button type="button" id="recheckHelperBtn" class="btn btn-ghost btn-small">Recheck helper</button>
+                </div>
+                <div id="submitFeedback" class="notice" hidden></div>
+              </div>
+
+              <details class="kit-details" id="kitDetails">
+                <summary>Application kit — copy details manually or use without the helper</summary>
+                <div id="kitList" class="kit-list"></div>
+                <p class="fine-note">This kit is built from your local profile on demand. Copy fields into the company form yourself if the helper is not installed or a field was skipped. Never attach a resume that has not passed the one-page check.</p>
+              </details>
+            </section>
+          </div>
+
+          <aside class="tailor-preview" aria-label="Resume preview">
+            <section class="card preview-card">
+              <div class="preview-head">
+                <div>
+                  <h2>Resume preview</h2>
+                  <p class="card-sub">Live HTML preview is approximate. The compiled PDF’s page count is authoritative.</p>
+                </div>
+                <span id="pdfBadge" class="badge badge-muted">Not compiled</span>
+              </div>
+              <div id="compileSummary" class="compile-summary"></div>
+              <div id="previewShell" class="preview-shell">
+                <div id="resumePreview" class="resume-page paper-letter is-preview"></div>
+              </div>
+              <div class="preview-actions">
+                <button type="button" id="downloadPdfBtn" class="btn btn-primary" disabled>Download one-page PDF</button>
+                <a id="openPdfLink" class="btn btn-ghost btn-small" target="_blank" rel="noopener noreferrer" hidden>Open PDF in new tab</a>
+              </div>
+              <p id="pdfHint" class="fine-note">Download and “Open company site” unlock only after a fresh compile verifies exactly one page. Unknown page counts and overflow fail closed.</p>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== APPLICATIONS ============================== -->
+    <section id="view-applications" class="view" data-view="applications" aria-labelledby="appsHeading" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Step 4 · Track</p>
+          <h1 id="appsHeading">Track every application</h1>
+          <p class="lede">JobPilot records that you tailored a resume or opened a company site. It never marks anything as submitted for you — that confirmation is always manual.</p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-nav="find">Find more jobs</button>
+        </div>
+      </div>
+
+      <div id="appStats" class="stat-grid"></div>
+      <div class="tracker-toolbar">
+        <div id="statusFilters" class="filter-chips" role="group" aria-label="Filter by status"></div>
+        <label class="field tracker-search"><span class="sr-only">Filter applications</span><input type="text" id="appSearch" placeholder="Filter by role or company" autocomplete="off"></label>
+      </div>
+      <div id="applicationList" class="app-list"></div>
+      <div id="appsEmpty" class="empty-state card" hidden>
+        <div class="empty-icon" aria-hidden="true">▤</div>
+        <h2>No applications match</h2>
+        <p id="appsEmptyText">Tailor a resume for a role to start tracking it here. Saved jobs, tailored resumes, opened company sites, and manual submissions all appear in one list.</p>
+        <div class="inline-actions centered">
+          <button type="button" class="btn btn-primary" data-nav="find">Find jobs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HELP ============================== -->
+    <section id="view-help" class="view" data-view="help" aria-labelledby="helpHeading" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Guide · Setup &amp; limits</p>
+          <h1 id="helpHeading">How JobPilot works — and what it will not do</h1>
+          <p class="lede">A local MVP that is honest about its edges. No account, no installation, no external AI, and no automatic submission.</p>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-nav="profile">Open Profile</button>
+        </div>
+      </div>
+
+      <div class="help-grid">
+        <section class="card help-card">
+          <h2>Quick start</h2>
+          <ol class="help-steps">
+            <li><strong>Fill your facts or load the synthetic demo.</strong> Paste your resume LaTeX, enter accurate details, and click <em>Extract facts from LaTeX</em> to prefill contact, summary, and skills. Review everything; only the structured facts drive matching and tailoring.</li>
+            <li><strong>Search.</strong> Use public job-board APIs, web search, a job URL, or paste a posting. Search requests contain only your search terms. Review imported jobs, especially web results and guessed metadata.</li>
+            <li><strong>Tailor.</strong> <em>Tailor from my facts</em> reorders skills and bullets, adds one matched-skills line only when 2+ skills already appear in your Skills facts, and compiles the actual PDF. If it exceeds one page, lower-priority optional items are removed in batches until it fits; removals are listed. If it still cannot fit, nothing is marked ready.</li>
+            <li><strong>Verify and download.</strong> Only a fresh compile whose PDF page count is exactly 1 unlocks the download and apply button. Unknown counts, errors, and overflow fail closed.</li>
+            <li><strong>Apply on the company site.</strong> Install the optional browser helper (below), click <em>Open company site to apply</em>, click the helper’s toolbar icon on the form, review all fields, attach your PDF manually, and submit on the company site. Return to mark it submitted yourself.</li>
+          </ol>
+        </section>
+
+        <section class="card help-card">
+          <h2>Optional autofill helper</h2>
+          <p class="card-sub">Chrome or Edge, Manifest V3. It uses <code>activeTab</code> only: no host permissions, no always-on content scripts, no network requests of its own.</p>
+          <ol class="help-steps">
+            <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and turn on <strong>Developer mode</strong>.</li>
+            <li>Choose <strong>Load unpacked</strong> and select the folder below.</li>
+            <li>Reload this JobPilot tab. The header chip should read <strong>Helper ready</strong>.</li>
+            <li>After clicking <em>Open company site to apply</em> in JobPilot, click the <strong>JobPilot Autofill Helper</strong> puzzle-piece icon on the company application tab. Review the banner.</li>
+          </ol>
+          <div class="setup-path"><code id="helperPath">extension</code><button type="button" class="btn btn-small btn-secondary" id="copyHelperPathBtn">Copy folder path</button></div>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-small btn-secondary" id="copyHelperIdBtn">Copy helper ID</button>
+            <button type="button" class="btn btn-small btn-primary" id="recheckHelperBtn2">Recheck helper</button>
+            <span id="helperHelpStatus" class="saved-note"></span>
+          </div>
+          <p class="fine-note">The page hands your facts directly to the helper using Chrome’s extension messaging (pinned ID <code id="helperId">…</code>). Nothing is placed in the company URL and no JobPilot server endpoint is exposed to the helper. The staged pack lives in browser-session memory for 15 minutes and is overwritten on the next application.</p>
+        </section>
+
+        <section class="card help-card">
+          <h2>Truthfulness rules</h2>
+          <ul class="plain-list">
+            <li><strong>Matching</strong> is local keyword overlap: 78% weighted keyword coverage plus 22% title-term coverage. It is not a semantic model and not a prediction of hiring chances.</li>
+            <li><strong>Missing keywords</strong> are shown only as gaps. JobPilot never inserts them into your resume. If a missing term is genuinely true for you, add it to your facts first and tailor again.</li>
+            <li><strong>Tailoring</strong> reorders skill categories, skills, bullets, projects, and certifications; adds at most the single line <em>“Best-matched skills for this role: …”</em> from skills already in your Skills facts; and removes optional items only to fit one page. It never rewrites bullets, invents metrics, changes dates, or adds employers.</li>
+            <li><strong>Your review</strong> is the final check. Heuristic LaTeX import and guessed metadata from pages without schema.org data can be wrong.</li>
+          </ul>
+        </section>
+
+        <section class="card help-card">
+          <h2>PDF engines &amp; LaTeX</h2>
+          <ul class="plain-list">
+            <li id="engineStatusHelp">Checking local engines…</li>
+            <li><strong>Built-in renderer:</strong> a safe, offline subset for common single-column resume LaTeX (sections, bold/italic, links, lists, center blocks, simple lines). It does not execute TeX, macros, or packages. Unsupported constructs produce visible warnings and may lose formatting; they are never silently treated as complete LaTeX support.</li>
+            <li><strong>Local TeX, if already installed:</strong> when <code>pdflatex</code> or <code>xelatex</code> is on PATH it is used automatically, launched directly without a shell, with <code>-no-shell-escape -halt-on-error -interaction=nonstopmode</code>.</li>
+            <li><strong>Page count:</strong> JobPilot reads the page objects of the generated PDF itself. If the count cannot be verified, or is not exactly 1, the PDF is not offered or treated as ready. To prevent silent clipping, the resume page uses <code>min-height</code> and normal document flow, never a fixed-height clipping container; multi-page test fixtures verify overflow produces 2+ pages.</li>
+            <li><strong>Editable PDFs:</strong> “editable” means the structured facts and LaTeX source can be edited and recompiled. The PDF itself is a normal text-based document, not an AcroForm fillable PDF.</li>
+          </ul>
+        </section>
+
+        <section class="card help-card help-card-wide">
+          <h2>Honest limitations</h2>
+          <div class="limits-grid">
+            <div><h3>Internet coverage &amp; sources</h3><p>Job-board APIs differ in coverage, regions, freshness, and rate limits. Arbeitnow returns a recent page that JobPilot filters locally; Remotive and Jobicy are remote-focused; web search can be rate-limited or blocked. Results are not a complete view of the market, and job pages can disappear or change.</p></div>
+            <div><h3>Manual steps &amp; uploads</h3><p>You must review every field, paste custom answers, complete CAPTCHAs, sign in, create accounts, and attach the PDF yourself. Browsers do not allow helpers to set file inputs. JobPilot never presses Submit, Next, or Apply on a company site.</p></div>
+            <div><h3>Autofill heuristics</h3><p>The helper fills visible, clearly labelled native fields. Custom dropdowns, comboboxes, date pickers, embedded iframes, shadow-DOM widgets, multi-step forms, and unusual question wording can be skipped. It refuses to overwrite fields that already contain values. Never guess a missing answer — fill it yourself.</p></div>
+            <div><h3>Complex LaTeX</h3><p>The built-in renderer is a subset, not TeX. Custom macros, <code>\input</code>, packages, TikZ/images, multi-column layouts, and unusual tabular structures may render differently or be flattened. For full LaTeX fidelity, use your own local TeX installation. LaTeX extraction into facts covers contact details, summary, and skills only; experience, projects, and education are entered manually.</p></div>
+            <div><h3>Tailoring &amp; one page</h3><p>Tailoring is deterministic reordering and selection, not prose rewriting. Fitting one page may remove optional projects, certifications, and extra bullets; the UI lists what was removed. If essential content still overflows, JobPilot fails closed and asks you to shorten your facts. Fonts differ slightly between the built-in browser PDF and a TeX engine.</p></div>
+            <div><h3>Local browser boundaries</h3><p>Data is stored per browser profile and per origin (<code>127.0.0.1</code>). Clearing site data or using another browser loses it unless you export. The helper is optional and must be loaded manually; it works in Chrome/Edge and is not available in Firefox or Safari. This is an MVP, not a production-hardened multi-user service.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>JobPilot runs on <code>127.0.0.1</code> · no account · no install · no auto-submit</span>
+    <button type="button" class="link-btn" data-open-privacy>Privacy &amp; data</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalPanel" tabindex="-1">
+      <div class="modal-head"><h2 id="modalTitle"></h2><button type="button" class="icon-btn" id="modalClose" aria-label="Close dialog">×</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div id="onboarding" class="modal-backdrop onboarding" hidden>
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <div class="welcome-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#143c3f"></rect><path d="M10 26.5 38.5 11 30.6 37.2l-6.2-9.9L10 26.5Z" fill="#f0bd5e"></path><path d="m24.4 27.3 14.1-16.1" stroke="#143c3f" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </div>
+      <p class="eyebrow">Local job search &amp; application desk</p>
+      <h2 id="welcomeTitle">Apply thoughtfully, without giving your profile away.</h2>
+      <p class="welcome-lede">JobPilot keeps your facts in this browser, searches public job sources with search terms only, tailors a truthful one-page resume locally, and opens company sites for you to review and submit yourself.</p>
+      <div class="welcome-points">
+        <div><strong>Local profile</strong><span>No account, telemetry, external AI, or server database.</span></div>
+        <div><strong>Facts-only tailoring</strong><span>Reorders and selects what you wrote. Missing keywords are never inserted.</span></div>
+        <div><strong>Verified one page</strong><span>The PDF page count is checked on compile; overflow or unknown counts fail closed.</span></div>
+        <div><strong>You stay in control</strong><span>No auto-submit, no login or CAPTCHA bypass, no invented answers.</span></div>
+      </div>
+      <div class="welcome-actions">
+        <button type="button" id="welcomeDemoBtn" class="btn btn-primary btn-lg">Try the synthetic demo</button>
+        <button type="button" id="welcomeBlankBtn" class="btn btn-ghost btn-lg">Start with my own facts</button>
+      </div>
+      <p class="fine-note centered">The demo uses fictional details (“Jordan Avery”, example.test links, and a made-up job) so you can test every step offline. Load it any time from Profile.</p>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">JobPilot needs JavaScript to run locally in your browser.</div></noscript>
+  <script src="/latex-renderer.js" defer></script>
+  <script src="/matcher.js" defer></script>
+  <script src="/demo-data.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>

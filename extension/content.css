@@ -1,0 +1,241 @@
+/* Scoped styles for the review banner injected by the JobPilot helper. */
+#jobpilot-banner {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  top: 18px !important;
+  right: 18px !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+  width: min(392px, calc(100vw - 24px)) !important;
+  max-height: calc(100vh - 36px) !important;
+  overflow: auto !important;
+  padding: 14px 16px 13px !important;
+  background: #10282c !important;
+  color: #f6f2e8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-left: 5px solid #e0a84b !important;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32), 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  text-transform: none !important;
+  animation: jp-banner-in 0.2s ease-out !important;
+}
+#jobpilot-banner.jp-banner--blocked { border-left-color: #e07a5f !important; }
+#jobpilot-banner.jp-banner--idle,
+#jobpilot-banner.jp-banner--searching { border-left-color: #7fa8a0 !important; }
+#jobpilot-banner.jp-banner--success { border-left-color: #6fbf8f !important; }
+#jobpilot-banner * { box-sizing: border-box !important; }
+
+#jobpilot-banner .jp-banner-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 0 6px 0 !important;
+  padding: 0 !important;
+}
+#jobpilot-banner .jp-banner-brand {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #e7b35a !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0.15em !important;
+  text-transform: uppercase !important;
+}
+#jobpilot-banner .jp-banner-close {
+  all: unset !important;
+  display: inline-block !important;
+  box-sizing: border-box !important;
+  margin: -4px -4px -4px 0 !important;
+  padding: 2px 6px !important;
+  color: rgba(246, 242, 232, 0.72) !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 21px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  border-radius: 6px !important;
+}
+#jobpilot-banner .jp-banner-close:hover,
+#jobpilot-banner .jp-banner-close:focus-visible {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  outline: 2px solid rgba(231, 179, 90, 0.7) !important;
+  outline-offset: 1px !important;
+}
+#jobpilot-banner .jp-banner-title {
+  display: block !important;
+  margin: 0 0 4px 0 !important;
+  padding: 0 !important;
+  color: #fffaf0 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em !important;
+}
+#jobpilot-banner .jp-banner-job {
+  display: block !important;
+  margin: 0 0 7px 0 !important;
+  color: rgba(246, 242, 232, 0.68) !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+#jobpilot-banner .jp-banner-text {
+  display: block !important;
+  margin: 6px 0 0 0 !important;
+  padding: 0 !important;
+  color: #eae6dc !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+}
+#jobpilot-banner .jp-banner-list {
+  display: block !important;
+  margin: 8px 0 0 0 !important;
+  padding: 0 0 0 18px !important;
+  color: #f4e6ca !important;
+  list-style: disc outside !important;
+}
+#jobpilot-banner .jp-banner-list li {
+  display: list-item !important;
+  margin: 3px 0 0 0 !important;
+  padding: 0 !important;
+  color: #f4e6ca !important;
+  font-size: 12.3px !important;
+  line-height: 1.4 !important;
+}
+#jobpilot-banner .jp-banner-facts {
+  display: grid !important;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) !important;
+  gap: 3px 10px !important;
+  margin: 9px 0 0 0 !important;
+  padding: 9px 10px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+}
+#jobpilot-banner .jp-banner-facts dt {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: rgba(246, 242, 232, 0.62) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+#jobpilot-banner .jp-banner-facts dd {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #fffaf0 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere !important;
+}
+#jobpilot-banner .jp-banner-warning {
+  display: block !important;
+  margin: 9px 0 0 0 !important;
+  padding: 8px 10px !important;
+  background: rgba(224, 122, 95, 0.2) !important;
+  border: 1px solid rgba(224, 122, 95, 0.5) !important;
+  border-radius: 8px !important;
+  color: #ffe3d8 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+#jobpilot-banner .jp-banner-confirm {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin: 8px 0 0 0 !important;
+  padding: 0 !important;
+  color: #fffaf0 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+}
+#jobpilot-banner .jp-banner-confirm input {
+  all: revert !important;
+  flex: 0 0 auto !important;
+  margin: 2px 0 0 0 !important;
+  width: 15px !important;
+  height: 15px !important;
+  accent-color: #e7b35a !important;
+  cursor: pointer !important;
+}
+#jobpilot-banner .jp-banner-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  margin: 11px 0 0 0 !important;
+  padding: 0 !important;
+}
+#jobpilot-banner .jp-banner-fill {
+  all: unset !important;
+  display: inline-block !important;
+  box-sizing: border-box !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  background: #e7b35a !important;
+  color: #1c2c2e !important;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  cursor: pointer !important;
+}
+#jobpilot-banner .jp-banner-fill:hover:not(:disabled),
+#jobpilot-banner .jp-banner-fill:focus-visible {
+  background: #f4c572 !important;
+  outline: 2px solid rgba(255, 255, 255, 0.7) !important;
+  outline-offset: 2px !important;
+}
+#jobpilot-banner .jp-banner-fill:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+#jobpilot-banner .jp-banner-status {
+  color: rgba(246, 242, 232, 0.78) !important;
+  font-size: 12px !important;
+}
+#jobpilot-banner .jp-banner-foot {
+  display: block !important;
+  margin: 10px 0 0 0 !important;
+  padding: 8px 0 0 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: rgba(246, 242, 232, 0.62) !important;
+  font-size: 10.8px !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0.01em !important;
+}
+
+@keyframes jp-banner-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 520px) {
+  #jobpilot-banner {
+    top: 10px !important;
+    right: 10px !important;
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 20px) !important;
+  }
+}
+
+@media print {
+  #jobpilot-banner { display: none !important; }
+}
