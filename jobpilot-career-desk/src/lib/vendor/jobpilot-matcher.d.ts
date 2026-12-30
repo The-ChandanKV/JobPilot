@@ -67,6 +67,7 @@ export interface MatcherJob {
 
 export interface MatcherKeyword {
   term: string;
+  via?: string;
   weight: number;
   inTitle: boolean;
   source: string;

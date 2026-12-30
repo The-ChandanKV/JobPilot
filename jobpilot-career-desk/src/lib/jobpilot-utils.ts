@@ -1,4 +1,6 @@
 import { experienceMonths, jobMinimumYears } from "./experience.ts";
+import { jobToMatcherJob, profileToMatcherProfile } from "./jobpilot-tailor.ts";
+import { matchJob } from "./vendor/jobpilot-matcher.js";
 import {
   APPLICATION_STAGES,
   type JobListing,
@@ -46,31 +48,18 @@ function includesTerm(haystack: string, term: string) {
   return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?![a-z0-9])").test(haystack);
 }
 
-/**
- * Deterministic local keyword overlap. It reads only the user's profile text
- * and the job text; nothing leaves the browser for matching.
- */
+// Always score the original posting. A previous comparison's gaps aren't source tags.
 export function withLocalMatch(job: JobListing, profile: ProfileData) {
-  const evidence = [
-    profile.skills.join(" "),
-    profile.experience,
-    profile.education,
-    profile.projects,
-    profile.certifications,
-  ]
-    .join(" ")
-    .toLowerCase();
-  const terms = Array.from(new Set([...job.skills, ...job.missingSkills])).filter(Boolean);
-  const matched = terms.filter((term) => includesTerm(evidence, term));
-  const missing = terms.filter((term) => !includesTerm(evidence, term));
-  const score = terms.length > 0 ? Math.round((matched.length / terms.length) * 100) : 0;
+  const analysis = matchJob(jobToMatcherJob(job), profileToMatcherProfile(profile));
   const minimumYears = jobMinimumYears(job);
   const profileMonths = experienceMonths(profile);
   const experienceGap = minimumYears !== undefined && profileMonths !== undefined && minimumYears * 12 > profileMonths;
   // Without a work history, show only explicit fresher openings by default.
   const checkExperience = !experienceGap && minimumYears !== 0 && !job.id?.startsWith("local-role-") &&
     (profileMonths === undefined || (minimumYears === undefined && (profileMonths < 12 || !!job.dailyListing)));
-  return { ...job, minimumYears, profileMonths, experienceGap, checkExperience, skills: terms, matchedSkills: matched, missingSkills: missing, match: score };
+  return { ...job, minimumYears, profileMonths, experienceGap, checkExperience,
+    matchedSkills: analysis.matched.map(item => item.term),
+    missingSkills: analysis.missing.map(item => item.term), match: analysis.score };
 }
 
 export interface ResumeChangeReview {

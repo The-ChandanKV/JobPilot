@@ -8,7 +8,7 @@ import { PayBadge } from "./jobs";
 import type { CompileOutcome, JobListing } from "@/lib/jobpilot-types";
 import { automaticMatch, qualifyingJob, employerDestination, isJobPayReady, payStatus, safeHttpsUrl, verifiedPdf } from "@/lib/jobpilot-policy";
 import { compensationNote, experienceNote } from "@/lib/experience";
-import { stageApplication } from "@/lib/browser-helper";
+import { checkHelper, stageApplication } from "@/lib/browser-helper";
 import { hasResumeFacts, draftSourceKey } from "@/lib/jobpilot-tailor";
 import { downloadBase64Pdf, pdfFileName } from "./resume";
 
@@ -39,6 +39,25 @@ function PayReview({ job }: { job: JobListing }) {
         </div>
       </Notice> : null}
   </section>;
+}
+
+function HelperConnection() {
+  const { backendStatus } = useJobPilot();
+  const extension = backendStatus?.extension;
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void checkHelper(extension).then(result => { if (active) setVersion(result); });
+    return () => { active = false; };
+  }, [extension]);
+  return <>
+    <p className="font-medium" role="status">{version === null ? "Checking browser helper…" :
+      version ? "JobPilot helper connected · v" + version : "Browser helper not detected"}</p>
+    {version === "" && <div className="space-y-2 text-xs leading-5">
+      <p>In Edge, open <code>edge://extensions</code>. Turn on Developer mode and select <strong>Load unpacked</strong>. Choose the <strong>extension</strong> folder inside JobPilot, then refresh this page. In Chrome, use <code>chrome://extensions</code>.</p>
+      <Button type="button" variant="outline" size="sm" onClick={() => window.location.reload()}>Refresh and check connection</Button>
+    </div>}
+  </>;
 }
 
 function Destination({ job, proof }: { job: JobListing; proof: CompileOutcome }) {
@@ -73,6 +92,7 @@ function Destination({ job, proof }: { job: JobListing; proof: CompileOutcome })
       I checked my downloaded PDF, the role and this destination.
     </label>}
     {destination && automaticMatch(job) && <div className="space-y-2 rounded-lg bg-sky-50 p-3">
+      <HelperConnection />
       <p>Optional autofill sends your contact details and PDF to the JobPilot browser helper for 15 minutes. It fills supported fields only when you confirm in the popup.</p>
       <Button variant="outline" disabled={staged || helper === "Connecting…"} onClick={async () => {
         setHelper("Connecting…");
@@ -81,10 +101,6 @@ function Destination({ job, proof }: { job: JobListing; proof: CompileOutcome })
         setHelper(problem || "Open the posting, then click the JobPilot toolbar icon. Check the fields and attachment before pressing Submit yourself.");
       }}>{staged ? "Ready in helper" : "Prepare autofill"}</Button>
       {helper && <p role="status">{helper}</p>}
-      <details className="text-xs">
-        <summary className="cursor-pointer">Set up the browser helper</summary>
-        <p className="mt-2">Open chrome://extensions or edge://extensions, turn on Developer mode, choose Load unpacked, and select the extension folder inside JobPilot. Refresh this page. The helper connects on port 8765.</p>
-      </details>
     </div>}
     {destination ? (
       <Button asChild><a href={destination} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
@@ -121,7 +137,9 @@ export function ApplicationPage() {
         <section className="rounded-xl border bg-white p-5 shadow-sm">
           <SectionTitle title="Posting" hint="Check facts against the original" />
           <p className="max-h-96 overflow-auto whitespace-pre-wrap">{job.description || job.summary}</p>
-          {!!job.skills.length && <p className="mt-4 text-xs">Tags found in your profile · {job.matchedSkills.join(", ") || "None"}</p>}
+          {!!(job.matchedSkills.length || job.missingSkills.length) && <p className="mt-4 text-xs">
+            <strong>{job.match}% skill match</strong> · Direct or related evidence · {job.matchedSkills.join(", ") || "None"}
+          </p>}
           {!!job.missingSkills.length && <p className="mt-2 text-xs">No matching evidence · {job.missingSkills.join(", ")}</p>}
         </section>
       </div>

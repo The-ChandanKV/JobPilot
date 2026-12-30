@@ -50,7 +50,7 @@ export function profileToMatcherProfile(profile: ProfileData): MatcherProfile {
   const skills = profile.skills.map((skill) => skill.trim()).filter(Boolean);
   const experience: MatcherExperience[] = [];
   let current: MatcherExperience | null = null;
-  for (const rawLine of profile.experience.split(/\r?\n/)) {
+  for (const rawLine of (profile.experience ?? "").split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     const bullet = /^[-*•]\s+(.*)$/.exec(line);
@@ -74,7 +74,7 @@ export function profileToMatcherProfile(profile: ProfileData): MatcherProfile {
     experience.push(current);
   }
 
-  const education: MatcherEducation[] = profile.education
+  const education: MatcherEducation[] = (profile.education ?? "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
@@ -91,16 +91,16 @@ export function profileToMatcherProfile(profile: ProfileData): MatcherProfile {
 
   return {
     contact: {
-      fullName: profile.name.trim(),
+      fullName: profile.name?.trim() ?? "",
       headline: profile.headline?.trim() ?? "",
       linkedin: profile.linkedin ?? "",
       github: profile.github ?? "",
       website: profile.website ?? "",
-      email: profile.email.trim(),
-      phone: profile.phone.trim(),
-      location: profile.city.trim(),
+      email: profile.email?.trim() ?? "",
+      phone: profile.phone?.trim() ?? "",
+      location: profile.city?.trim() ?? "",
     },
-    summary: profile.summary.trim(),
+    summary: profile.summary?.trim() ?? "",
     skills: skills.length > 0 ? [{ category: "Skills", items: skills }] : [],
     experience,
     projects: joinBullets((profile.projects ?? "").split(/\r?\n/)).join("\n").split(/\n(?!- )/).filter(Boolean).map(block => {
@@ -110,7 +110,19 @@ export function profileToMatcherProfile(profile: ProfileData): MatcherProfile {
     education,
     certifications: (profile.certifications ?? "").split("\n").filter(Boolean).map(name => ({ name })),
     additional: profile.additional ?? "",
-    answers: { city: profile.city.split(",")[0]?.trim() ?? "" },
+    answers: { city: profile.city?.split(",")[0]?.trim() ?? "" },
+  };
+}
+
+export function jobToMatcherJob(job: JobListing): MatcherJob {
+  return {
+    title: job.title,
+    company: job.company,
+    tags: job.skills,
+    description: job.description || job.summary,
+    location: job.location,
+    url: job.applicationUrl ?? job.sourceUrl ?? "",
+    salary: job.salary?.evidence,
   };
 }
 
@@ -120,17 +132,7 @@ export function generateTailoredDraft(
   paper: "letter" | "a4",
   template = "",
 ): TailoredDraft {
-  const matcherProfile = profileToMatcherProfile(profile);
-  const matcherJob: MatcherJob = {
-    title: job.title,
-    company: job.company,
-    tags: job.skills,
-    description: job.description || job.summary,
-    location: job.location,
-    url: job.applicationUrl ?? job.sourceUrl ?? "",
-    salary: job.salary.evidence,
-  };
-  const model = buildTailoredResume(matcherProfile, matcherJob);
+  const model = buildTailoredResume(profileToMatcherProfile(profile), jobToMatcherJob(job));
   // Matcher aliases can match a broader term. Emit only the user's literal skill names.
   const matched = new Set(model.analysis.matched.map(item => item.term.toLowerCase()));
   const exact = profile.skills.filter(skill => matched.has(skill.toLowerCase())).slice(0, 4);

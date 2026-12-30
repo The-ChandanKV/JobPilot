@@ -130,6 +130,9 @@ export function JobsPage() {
           {job.minimumYears === 0 ? <div><Pill tone="success">Open to freshers</Pill></div> :
             job.minimumYears !== undefined && <p className={job.experienceGap ? "text-amber-800" : "text-slate-600"}>{experienceNote(job)}</p>}
           <p className="line-clamp-3 flex-1 text-slate-600">{job.summary}</p>
+            {workspace.profile.resumeName && <p className="text-xs font-medium text-sky-900">
+              {job.matchedSkills.length || job.missingSkills.length ? job.match + "% skill match" : "No identifiable skills in posting"}
+            </p>}
           <p className="text-xs">{job.dailyListing && job.pay?.converted
             ? "Advertised pay · ₹" + job.pay.converted.lowLpa + (job.pay.converted.highLpa !== job.pay.converted.lowLpa ? "–" + job.pay.converted.highLpa : "") + " LPA"
             : job.pay?.posted.text || "No posted pay found"}

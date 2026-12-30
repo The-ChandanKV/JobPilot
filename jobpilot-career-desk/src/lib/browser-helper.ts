@@ -11,6 +11,31 @@ declare global {
   interface Window { chrome?: { runtime?: Runtime } }
 }
 
+type Extension = BackendStatus["extension"] | undefined;
+
+// The connection check contains no job, profile or resume data.
+export function checkHelper(extension: Extension): Promise<string> {
+  const runtime = window.chrome?.runtime;
+  if (!extension?.allowedOrigins.includes(window.location.origin) || !runtime?.sendMessage) {
+    return Promise.resolve("");
+  }
+  return new Promise(resolve => {
+    const timer = window.setTimeout(() => resolve(""), 3000);
+    try {
+      runtime.sendMessage(extension.id, { type: "JOBPILOT_PING" }, result => {
+        window.clearTimeout(timer);
+        if (runtime.lastError || !result || typeof result !== "object" ||
+          !("ok" in result) || result.ok !== true || !("version" in result) || typeof result.version !== "string") {
+          resolve("");
+        } else resolve(result.version);
+      });
+    } catch {
+      window.clearTimeout(timer);
+      resolve("");
+    }
+  });
+}
+
 export function stageApplication(
   extension: BackendStatus["extension"] | undefined,
   profile: ProfileData, job: JobListing, pdf: CompileOutcome, fileName: string,

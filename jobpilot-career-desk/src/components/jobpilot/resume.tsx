@@ -259,7 +259,9 @@ export function ResumeStudioPage() {
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <SectionTitle
                 title="Tailored draft from structured profile facts"
-                hint={`${generated.draft.matchScore}% local keyword match · ${generated.draft.matchMethod}`}
+                hint={generated.draft.model.analysis.keywordCount ?
+                  `${generated.draft.matchScore}% skill match · ${generated.draft.matchMethod}` :
+                  "No identifiable requirements in this posting. Add a fuller job description to compare skills."}
               />
               {draftStale ? (
                 <Notice tone="warn" title="This draft is stale" className="mb-4">
@@ -275,14 +277,16 @@ export function ResumeStudioPage() {
               <div className="space-y-4">
                 <FactList
                   title="Matched from your profile"
-                  items={generated.draft.matchedSkills}
-                  empty="No job keywords were found in your profile facts."
+                  items={generated.draft.model.analysis.matched.map(item => item.via ?
+                    `${item.term} · half credit from ${item.via}` : item.term)}
+                  empty="No matching skills identified."
                   tone="ok"
                 />
                 <FactList
                   title="Missing from your profile — never added"
-                  items={generated.draft.missingSkills}
-                  empty="No gaps were detected for this role."
+                  items={generated.draft.model.analysis.missing.map(item => item.source === "preferred" ?
+                    `${item.term} · preferred` : item.term)}
+                  empty={generated.draft.model.analysis.keywordCount ? "No gaps detected among identified skills." : "No skills to compare."}
                   tone="warn"
                 />
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">

@@ -1,4 +1,5 @@
 import type { ProfileData } from "./jobpilot-types.ts";
+import { isSkillPhrase } from "./requirements.ts";
 
 type Section = "summary" | "skills" | "experience" | "education" | "projects" | "certifications" | "additional" | "contact";
 const headings: Record<Section, RegExp> = {
@@ -51,15 +52,23 @@ function experienceText(lines: string[]) {
 }
 
 function skillList(lines: string[]) {
-  const skills = new Set<string>();
+  const skills: string[] = [];
+  let continuation = false;
   for (const line of lines) {
     const rest = line.replace(bullet, "").replace(/^[^:]{1,45}:\s*/, "");
-    for (const part of rest.split(/[,;|•·●▪]+/)) {
+    for (const [index, part] of rest.split(/[,;|•·●▪]+/).entries()) {
       const item = part.trim().replace(/\.$/, "");
-      if (item && item.length <= 85) skills.add(item);
+      if (!item || item.length > 85) continue;
+      // A PDF line break can fall inside a multi-word skill. Respect list
+      // separators, new categories and bullets even when two words could join.
+      const previous = skills.at(-1);
+      if (continuation && index === 0 && rest === line && previous && isSkillPhrase(previous + " " + item)) {
+        skills[skills.length - 1] = previous + " " + item;
+      } else skills.push(item);
     }
+    continuation = !/[,;|•·●▪.]\s*$/.test(line);
   }
-  return [...skills];
+  return Array.from(new Set(skills));
 }
 
 function normalizedUrl(url?: string) {
