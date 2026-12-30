@@ -6,7 +6,8 @@ import { useJobPilot } from "./provider";
 import { EmptyState, Notice, PageHeader, SectionTitle } from "./shared";
 import { PayBadge } from "./jobs";
 import type { CompileOutcome, JobListing } from "@/lib/jobpilot-types";
-import { automaticMatch, employerDestination, isJobPayReady, payStatus, safeHttpsUrl, verifiedPdf } from "@/lib/jobpilot-policy";
+import { automaticMatch, qualifyingJob, employerDestination, isJobPayReady, payStatus, safeHttpsUrl, verifiedPdf } from "@/lib/jobpilot-policy";
+import { experienceNote } from "@/lib/experience";
 import { stageApplication } from "@/lib/browser-helper";
 import { hasResumeFacts, draftSourceKey } from "@/lib/jobpilot-tailor";
 import { downloadBase64Pdf, pdfFileName } from "./resume";
@@ -111,6 +112,9 @@ export function ApplicationPage() {
     <div className="grid items-start gap-5 text-sm leading-relaxed lg:grid-cols-2">
       <div className="min-w-0 space-y-5">
         <PayReview job={job} />
+        {job.experienceGap && <Notice tone="warn" title={experienceNote(job)}>
+          This role asks for more experience. You can prepare a PDF manually for review. Autofill is off.
+        </Notice>}
         <section className="rounded-xl border bg-white p-5 shadow-sm">
           <SectionTitle title="Posting" hint="Check facts against the original" />
           <p className="max-h-96 overflow-auto whitespace-pre-wrap">{job.description || job.summary}</p>
@@ -132,7 +136,7 @@ export function ApplicationPage() {
           </details>}
           <div className="flex flex-wrap gap-2">
             {!hasResumeFacts(workspace.profile) && <Button onClick={() => setActiveView("profile")}>Upload resume</Button>}
-            {automaticMatch(job) && hasResumeFacts(workspace.profile) && !verifiedPdf(latestCompile) &&
+            {qualifyingJob(job) && hasResumeFacts(workspace.profile) && !verifiedPdf(latestCompile) &&
               <Button disabled={compiling} onClick={() => prepareJob(job)}>Prepare one-page PDF</Button>}
             <Button disabled={!ready} onClick={() => { ensureApplication(job.id); setActiveView("resume"); }}><FileText />Resume studio</Button>
             <Button variant="outline" disabled={!ready && !tracked} onClick={() => { ensureApplication(job.id); setActiveView("tracker"); }}>

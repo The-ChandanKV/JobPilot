@@ -2,7 +2,7 @@ import { STRICT_SALARY_FLOOR_LPA as floor, type JobListing, type CompileOutcome,
 
 export function isTechnicalTitle(title: string) {
   const role = title.toLowerCase().replace(/[-_/]/g, " ");
-  if (/\b(?:recruit\w*|talent|sales|marketing|account executive|hr|business develop\w*|real estate|non technical|customer success|writer|evangelist|product manager)\b/.test(role)) return false;
+  if (/\b(?:recruit\w*|talent|presales|(?:graphic|ux|ui) designer|sales|marketing|account executive|hr|business develop\w*|real estate|non technical|customer success|writer|evangelist|product manager)\b/.test(role)) return false;
   return /\b(?:engineers?|engineering|developers?|programmers?|software architect|architects?|sde\d*|swe|sre|devops|devsecops|mlops|sdet|dba|qa|quality assurance|testers?|sysadmin|system[s]? administrator|network administrator|database administrator|cybersecurity|infosec|technical (?:lead|consultant|support|specialist|analyst)|tech lead|it (?:support|specialist|analyst|technician|administrator|manager)|data (?:scientist|analyst|science|analytics)|(?:business intelligence|security|systems?|soc|bi) analyst|machine learning|research scientist|computer vision|full stack|frontend|backend|front end|back end|embedded systems|robotics|firmware|penetration tester|cloud infrastructure)\b/.test(role);
 }
 
@@ -45,8 +45,12 @@ export function isBangaloreJob(job: JobLocation) {
   return postedLocations(description).every(bangaloreLocation);
 }
 
-export function automaticMatch(job: JobListing) {
+export function qualifyingJob(job: JobListing) {
   return !job.unavailable && !job.isSample && isBangaloreJob(job) && isTechnicalTitle(job.title) && !!job.pay && clearPay(job.pay);
+}
+
+export function automaticMatch(job: JobListing) {
+  return qualifyingJob(job) && !job.experienceGap;
 }
 
 export function payStatus(job: JobListing): PayStatus {

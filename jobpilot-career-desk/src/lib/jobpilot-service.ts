@@ -17,7 +17,8 @@ import type {
   WorkspaceState,
 } from "./jobpilot-types.ts";
 import { safeHttpsUrl, withLocalMatch } from "./jobpilot-utils.ts";
-import { automaticMatch, isBangaloreJob } from "./jobpilot-policy.ts";
+import { qualifyingJob, isBangaloreJob } from "./jobpilot-policy.ts";
+import { upgradeImport } from "./resume-parse.ts";
 
 const emptyWorkspace: WorkspaceState = {
   version: 1, jobs: [], applications: [], selectedJobId: "", resumeTex: "",
@@ -89,6 +90,7 @@ export const localJobPilotService: JobPilotService = {
       if (!isWorkspaceState(parsed)) return emptyWorkspace;
       // Retain old tracker records and user-entered data without reopening an out-of-area job.
       const tracked = new Set(parsed.applications.map(record => record.jobId));
+      const profile = upgradeImport(parsed.profile);
       const jobs = parsed.jobs
         .filter(job => tracked.has(job.id) || job.id.startsWith("local-role-") ||
           ((!job.expiresAt || job.expiresAt > Date.now()) && isBangaloreJob(job)))
@@ -96,9 +98,9 @@ export const localJobPilotService: JobPilotService = {
           ...job, pay: parsePay(job.pay), sourceUrl: safeHttpsUrl(job.sourceUrl),
           applicationUrl: safeHttpsUrl(job.applicationUrl),
           unavailable: job.unavailable || (!!job.expiresAt && job.expiresAt <= Date.now()) || !isBangaloreJob(job),
-        }));
+        })).map(job => job.isSample ? job : withLocalMatch(job, profile));
       const selectedJobId = jobs.find(job => job.id === parsed.selectedJobId && isBangaloreJob(job))?.id ?? "";
-      return { ...parsed, jobs, selectedJobId };
+      return { ...parsed, jobs, selectedJobId, profile };
     } catch {
       return emptyWorkspace;
     }
@@ -291,6 +293,7 @@ function parseJob(value: unknown, profile: ProfileData): JobListing | null {
     remote,
     publishedAt: readString(value, "publishedAt"),
     expiresAt: readNumber(value, "expiresAt", 0) ?? 0,
+    minimumYears: readNumber(value, "minimumYears", null) ?? undefined,
     salary: {
       disclosure: payText ? "disclosed" : "undisclosed",
       minLpa: converted?.lowLpa ?? null,
@@ -449,7 +452,7 @@ export const backendApi = {
       return { ok: false, reason: "invalid_response", message: "No job feed received.", code: null };
     }
     const jobs = payload["results"].map(item => parseJob(item, profile))
-      .filter((job): job is JobListing => !!job && !!job.applicationUrl && automaticMatch(job));
+      .filter((job): job is JobListing => !!job && !!job.applicationUrl && qualifyingJob(job));
     return { ok: true, data: { jobs, sources: parseDiagnostics(payload["sources"]) } };
   },
   async getStatus(): Promise<BackendCallResult<BackendStatus>> {

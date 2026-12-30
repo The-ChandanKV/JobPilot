@@ -52,6 +52,9 @@ export interface SalaryInfo {
 }
 
 export interface JobListing {
+  minimumYears?: number | undefined;
+  profileMonths?: number | undefined;
+  experienceGap?: boolean;
   unavailable?: boolean;
   expiresAt?: number;
   id: string;
@@ -97,6 +100,7 @@ export interface ProfileData {
   certifications?: string;
   additional?: string;
   importedText?: string;
+  importVersion?: number;
   resumeName?: string;
 }
 

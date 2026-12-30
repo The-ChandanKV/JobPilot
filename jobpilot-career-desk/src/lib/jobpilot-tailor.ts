@@ -1,5 +1,7 @@
 import type { JobListing, ProfileData } from "./jobpilot-types.ts";
 import { applyTemplate } from "./resume-template.ts";
+import { joinBullets } from "./resume-parse.ts";
+import { hasResumeMacros, formatResume } from "./resume-format.ts";
 import {
   buildTailoredResume,
   dropCandidates,
@@ -101,9 +103,9 @@ export function profileToMatcherProfile(profile: ProfileData): MatcherProfile {
     summary: profile.summary.trim(),
     skills: skills.length > 0 ? [{ category: "Skills", items: skills }] : [],
     experience,
-    projects: (profile.projects ?? "").split(/\n(?![-•*]\s)/).filter(Boolean).map(block => {
+    projects: joinBullets((profile.projects ?? "").split(/\r?\n/)).join("\n").split(/\n(?!- )/).filter(Boolean).map(block => {
       const [name = "", ...lines] = block.split("\n");
-      return { name, description: lines.join(" ") };
+      return { name, description: lines.join("\n") };
     }),
     education,
     certifications: (profile.certifications ?? "").split("\n").filter(Boolean).map(name => ({ name })),
@@ -132,9 +134,13 @@ export function generateTailoredDraft(
   // Matcher aliases can match a broader term. Emit only the user's literal skill names.
   const matched = new Set(model.analysis.matched.map(item => item.term.toLowerCase()));
   const exact = profile.skills.filter(skill => matched.has(skill.toLowerCase())).slice(0, 4);
-  model.summaryAddon = model.summaryBase && exact.length >= 2 ? "Relevant skills: " + exact.join(", ") + "." : "";
+  const native = hasResumeMacros(template);
+  model.summaryAddon = !native && model.summaryBase && exact.length >= 2 ? "Relevant skills: " + exact.join(", ") + "." : "";
   const optionalDrops = dropCandidates(model);
-  if (model.additional) optionalDrops.unshift({ id: "additional", label: "Additional information", type: "additional", score: 0 });
+  // Keep the highest-ranked project and research/leadership through automatic fitting.
+  const firstProject = model.projects[0]?.id;
+  const bestProject = optionalDrops.findIndex(item => item.id === firstProject);
+  if (bestProject >= 0) optionalDrops.splice(bestProject, 1);
   for (let index = model.experience.length - 1; index > 0; index--) {
     const role = model.experience[index];
     if (role) optionalDrops.push({ id: "role" + index, label: "Earlier role · " + role.title, type: "role", score: 0 });
@@ -146,7 +152,7 @@ export function generateTailoredDraft(
     company: job.company,
     paper,
     model,
-    latex: applyTemplate(resumeToLatex(model, { paper }), template),
+    latex: native ? formatResume(template, model, paper, []) : applyTemplate(resumeToLatex(model, { paper }), template),
     matchedSkills: model.analysis.matched.map((keyword) => keyword.term),
     missingSkills: model.analysis.missing.map((keyword) => keyword.term),
     matchScore: model.analysis.score,
@@ -159,5 +165,6 @@ export function generateTailoredDraft(
 
 /** Re-render the already-built fact-only model with user-chosen optional omissions. */
 export function renderTailoredLatex(draft: TailoredDraft, droppedIds: string[], paper: "letter" | "a4") {
+  if (hasResumeMacros(draft.template)) return formatResume(draft.template, draft.model, paper, droppedIds);
   return applyTemplate(resumeToLatex(draft.model, { dropped: droppedIds, paper }), draft.template);
 }

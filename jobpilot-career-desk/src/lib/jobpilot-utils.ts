@@ -1,3 +1,4 @@
+import { experienceMonths, jobMinimumYears } from "./experience.ts";
 import {
   APPLICATION_STAGES,
   type JobListing,
@@ -63,7 +64,10 @@ export function withLocalMatch(job: JobListing, profile: ProfileData) {
   const matched = terms.filter((term) => includesTerm(evidence, term));
   const missing = terms.filter((term) => !includesTerm(evidence, term));
   const score = terms.length > 0 ? Math.round((matched.length / terms.length) * 100) : 0;
-  return { ...job, skills: terms, matchedSkills: matched, missingSkills: missing, match: score };
+  const minimumYears = jobMinimumYears(job);
+  const profileMonths = experienceMonths(profile);
+  const experienceGap = minimumYears !== undefined && profileMonths !== undefined && minimumYears * 12 > profileMonths;
+  return { ...job, minimumYears, profileMonths, experienceGap, skills: terms, matchedSkills: matched, missingSkills: missing, match: score };
 }
 
 export interface ResumeChangeReview {

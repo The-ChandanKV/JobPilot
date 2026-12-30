@@ -6,6 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
+    "setup:latex": "node scripts/prepare-tex.js",
     "test": "node --test --test-timeout=60000 tests/*.test.js",
     "test:ui": "node --test tests/ui.test.js",
     "test:unit": "node --test --test-timeout=30000 tests/salary.test.js tests/matcher.test.js tests/latex.test.js tests/jobs.test.js",

@@ -6,6 +6,7 @@ import { Notice } from "./shared";
 import { useJobPilot } from "./provider";
 import { readResume } from "@/lib/resume-import";
 import { templateLayout, validateTemplate } from "@/lib/resume-template";
+import { hasResumeMacros } from "@/lib/resume-format";
 import type { ProfileData } from "@/lib/jobpilot-types";
 
 function UploadCard({ template, name, busy, onFile }: {
@@ -93,7 +94,7 @@ export function ResumeImports() {
     {busy && <Notice tone="info">{busy}</Notice>}
     {error && <Notice tone="danger">{error} Your saved files are unchanged.</Notice>}
     {resumeTex && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-100 px-4 py-2 text-xs text-slate-700">
-      <span>Template · {layout.paper.toUpperCase()} · {layout.fontSize} pt · {layout.headings.size} recognized sections. Custom macros are skipped.</span>
+      <span>Template · {layout.paper.toUpperCase()} · {layout.fontSize} pt · {layout.headings.size} recognized sections. {hasResumeMacros(resumeTex) ? "Resume headings, project links and bullet lists supported." : "Uses layout settings and section order."}</span>
       <Button variant="ghost" size="sm" onClick={() => setActiveView("resume")}>Resume studio</Button>
     </div>}
     {profile.resumeName && <Notice tone={profile.name && profile.email ? "success" : "warn"}>

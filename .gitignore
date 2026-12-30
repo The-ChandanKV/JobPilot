@@ -1,5 +1,7 @@
 node_modules/
 .runtime/
+output/pdf/
+tmp/pdfs/
 .env
 .env.*
 !.env.example

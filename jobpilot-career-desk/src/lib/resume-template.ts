@@ -1,4 +1,4 @@
-import { sectionKey } from "./resume-import.ts";
+import { sectionKey } from "./resume-parse.ts";
 
 // Read layout hints only. The uploaded source may include someone else's facts
 // and arbitrary TeX commands. Neither belongs in a generated application.

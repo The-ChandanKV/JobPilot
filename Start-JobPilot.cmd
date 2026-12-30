@@ -11,8 +11,11 @@ if not exist "%JP_ROOT%server.js" goto missing
 if not exist "%JP_ROOT%jobpilot-career-desk\dist\index.html" goto missing
 :ready
 cd /d "%JP_ROOT%" || goto missing
-rem This machine already has Poppler. Only use its local path when needed.
-if not defined JOBPILOT_PDFINFO if exist "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\poppler\Library\bin\pdfinfo.exe" set "JOBPILOT_PDFINFO=C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\poppler\Library\bin\pdfinfo.exe"
+rem Use local tools from the installed desktop runtime when available.
+for /f "delims=" %%R in ('powershell.exe -NoProfile -NonInteractive -Command "Get-AppxPackage -Name OpenAI.CodexPrimaryRuntime* | Sort-Object Version -Descending | Select-Object -First 1 -ExpandProperty InstallLocation"') do (
+  if not defined JOBPILOT_TECTONIC if exist "%%R\dependencies\native\tectonic\tectonic.exe" set "JOBPILOT_TECTONIC=%%R\dependencies\native\tectonic\tectonic.exe"
+  if not defined JOBPILOT_PDFINFO if exist "%%R\dependencies\native\poppler\Library\bin\pdfinfo.exe" set "JOBPILOT_PDFINFO=%%R\dependencies\native\poppler\Library\bin\pdfinfo.exe"
+)
 rem Prefer browser typography and Unicode. The renderer falls back to text if needed.
 set "TMP=%JP_ROOT%.runtime"
 set "TEMP=%TMP%"

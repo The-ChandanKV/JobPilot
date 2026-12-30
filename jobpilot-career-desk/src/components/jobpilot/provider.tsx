@@ -25,7 +25,7 @@ import {
   type WorkspaceState,
 } from "@/lib/jobpilot-types";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { automaticMatch, isBangaloreJob, mergeJobs, reviewPay, isJobPayReady } from "@/lib/jobpilot-policy";
+import { qualifyingJob, automaticMatch, isBangaloreJob, mergeJobs, reviewPay, isJobPayReady } from "@/lib/jobpilot-policy";
 import { draftSourceKey, generateTailoredDraft, hasResumeFacts, type TailoredDraft } from "@/lib/jobpilot-tailor";
 import { fitOnePage } from "@/lib/fit-resume";
 import { templateLayout } from "@/lib/resume-template";
@@ -333,10 +333,13 @@ export function JobPilotProvider({ children }: { children: ReactNode }) {
         return withLocalMatch(job, current.profile);
       });
       const available = jobs.filter(job => !job.unavailable && isBangaloreJob(job));
-      return { ...current, jobs, selectedJobId: available.some(job => job.id === current.selectedJobId) ? current.selectedJobId : available[0]?.id || "" };
+      return { ...current, jobs, selectedJobId: available.some(job => job.id === current.selectedJobId) ? current.selectedJobId : available.find(automaticMatch)?.id || "" };
     });
     setSearchMeta({ query: "", location: "Bangalore", sources, networkReceiptNote: "", excludedCount: 0 });
-    setSearchMessage(matches.length ? matches.length + (matches.length === 1 ? " Bangalore match found." : " Bangalore matches found.")
+    const count = matches.filter(automaticMatch).length;
+    const higher = matches.length - count;
+    setSearchMessage(matches.length ? count + (count === 1 ? " Bangalore match found." : " Bangalore matches found.") +
+      (higher ? " " + higher + (higher === 1 ? " role requires" : " roles require") + " more experience." : "")
       : "No Bangalore technical roles with a verified minimum above ₹15 LPA in the available feeds.");
     setSearchState("done");
   }, [workspace.profile]);
@@ -414,7 +417,7 @@ export function JobPilotProvider({ children }: { children: ReactNode }) {
   }, [studio, workspace]);
 
   const prepareJob = useCallback(async (job: JobListing) => {
-    if (!automaticMatch(job) || !hasResumeFacts(workspace.profile) || workspace.selectedJobId !== job.id) return;
+    if (!qualifyingJob(job) || !hasResumeFacts(workspace.profile) || workspace.selectedJobId !== job.id) return;
     const paper = originalStudio(workspace.resumeTex).paper;
     const draft = generateTailoredDraft(workspace.profile, job, paper, workspace.resumeTex);
     const generated = { draft, sourceKey: draftSourceKey(workspace.profile, job), dropped: [], edited: false };

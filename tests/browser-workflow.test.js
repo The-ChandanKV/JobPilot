@@ -13,10 +13,10 @@ test('real SPA uploads, auto-discovers, prepares a verified PDF and never submit
   if (!executable) return t.skip('Requires Chromium');
   const jobsService = {
     async discover() {
-      return {sources:[{ok:true,id:'test',label:'Local fixture',count:6}],
-        results:['Backend Engineer', 'Data Analyst', 'Sales Engineer', 'Software Engineer', 'AI Engineer', 'Data Engineer'].map((title,i)=>baseJob('fixture',{
+      return {sources:[{ok:true,id:'test',label:'Local fixture',count:7}],
+        results:['Backend Engineer', 'Data Analyst', 'Sales Engineer', 'Software Engineer', 'AI Engineer', 'Data Engineer', 'Lead Engineer'].map((title,i)=>baseJob('fixture',{
           title, company:'Sample Lab', location:i===3?'India':i===4?'Bengaluru / Pune':'Bengaluru, Karnataka, India',
-          remote:i===5, tags:['Python'], description:'Build Python services.',
+          remote:i===5, tags:['Python'], description:i===6?'Experience: 5-8 years':'Build Python services.',
           salary:i===1?'15 LPA':'18–24 LPA', url:'https://jobs.example.test/'+i,
         }))};
     }
@@ -44,7 +44,7 @@ test('real SPA uploads, auto-discovers, prepares a verified PDF and never submit
     '\\documentclass[11pt,a4paper]{article}', '\\begin{document}', '\\begin{center}',
     '{\\Huge\\textbf{Asha Example}}\\\\', 'asha@example.test \\textbar{} Pune, India \\textbar{} +91 9876543210',
     '\\end{center}', '\\section*{Technical Skills}', 'Python, SQL, React',
-    '\\section*{Work Experience}', 'Software Developer at Example Lab', '\\begin{itemize}',
+    '\\section*{Work Experience}', 'Software Developer at Example Lab Jan 2022 - Jan 2023', '\\begin{itemize}',
     '\\item Implemented Python services.', '\\end{itemize}', '\\section*{Education}', 'B.Tech at Example University',
     '\\end{document}'
   ].join('\n');
@@ -72,6 +72,14 @@ test('real SPA uploads, auto-discovers, prepares a verified PDF and never submit
   await page.getByText('Backend Engineer',{exact:true}).waitFor();
   assert.equal(await page.locator('article').count(),1);
   await capture('matches');
+  await page.getByRole('button',{name:'More experience (1)'}).click();
+  await page.getByText('Lead Engineer',{exact:true}).waitFor();
+  await page.getByText(/5 years minimum .* 1 year in your profile/).waitFor();
+  await page.getByText('Review role',{exact:true}).click();
+  await page.getByText(/Autofill is off/).waitFor();
+  assert.equal(await page.getByText('Prepare one-page PDF',{exact:true}).count(),1);
+  assert.equal(requests.filter(([path])=>path==='/api/resume/compile').length,0);
+  await page.getByText('Change role',{exact:true}).click();
   await page.getByText('Prepare application',{exact:true}).click();
   await page.getByText('Download one-page PDF',{exact:true}).waitFor({timeout:30000});
   const [download] = await Promise.all([page.waitForEvent('download'),page.getByText('Download one-page PDF',{exact:true}).click()]);

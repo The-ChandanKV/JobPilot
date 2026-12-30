@@ -17,7 +17,7 @@ function publicPage() {
     locations: [location], locationsText: location, allSkills: ['SQL'],
     jobFactSummary: {companyName:'Local employer', postedDate:new Date(Date.now() - day).toISOString()},
     salaryRangeText: '₹20L - ₹26L / yr', salaryRange: {currency:'INR', min:2000000, max:2600000},
-    sanitizedComment: '<p>Work with data</p>'
+    expRange: {min: 2, minVanity: 3, max: 6}, sanitizedComment: '<p>Work with data</p>'
   };
   const confirm = {salaryRange:{...job.salaryRange, min:1000000, minVanity:2000000}};
   const jobs = [{}, {remoteType:'remote_okay'}, {locations:[location, 'Delhi']}, {salaryRangeText:'Upto ₹26L / yr'},
@@ -89,6 +89,7 @@ test('public portal deduplicates categories and confirms conflicting salary boun
   const data=await post('discover');
   assert.deepEqual(data.results.map(j=>j.id).sort(),['cutshort:0','cutshort:9']);
   assert.ok(data.results.every(j=>j.pay.converted.lowLpa===20 && j.description==='Work with data'));
+  assert.ok(data.results.every(j=>j.minimumYears===3));
   assert.equal(calls.filter(c=>c.url.pathname.startsWith('/job/')).length,3);
   assert.ok(calls.every(c=>!c.init.headers.Authorization && c.url.hostname!=='www.searchapi.io'));
 });
