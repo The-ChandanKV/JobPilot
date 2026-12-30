@@ -332,7 +332,9 @@ function createAppServer(options) {
             const pay = payLib.assessJobPay(job);
             if (clearPay(pay)) roles.set(job.applicationUrl, { ...job, description: job.description.slice(0, 8000), pay });
           }
-          const matches = [...roles.values()].sort((a,b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
+            const matches = [...roles.values()].sort((a,b) =>
+              Number(b.minimumYears === 0) - Number(a.minimumYears === 0) ||
+              (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
           return sendJson(res, 200, {ok: true, sources, results: matches});
         } catch {
           return sendError(res, 502, 'SEARCH_FAILED', 'Could not refresh public listings. Your saved roles are unchanged.');

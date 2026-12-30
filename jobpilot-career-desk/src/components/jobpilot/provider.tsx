@@ -337,8 +337,10 @@ export function JobPilotProvider({ children }: { children: ReactNode }) {
     });
     setSearchMeta({ query: "", location: "Bangalore", sources, networkReceiptNote: "", excludedCount: 0 });
     const count = matches.filter(automaticMatch).length;
-    const higher = matches.length - count;
+    const higher = matches.filter(job => job.experienceGap).length;
+    const review = matches.length - count - higher;
     setSearchMessage(matches.length ? count + (count === 1 ? " Bangalore match found." : " Bangalore matches found.") +
+      (review ? " Check experience for " + review + (review === 1 ? " role." : " roles.") : "") +
       (higher ? " " + higher + (higher === 1 ? " role requires" : " roles require") + " more experience." : "")
       : "No Bangalore technical roles with a verified minimum above ₹15 LPA in the available feeds.");
     setSearchState("done");

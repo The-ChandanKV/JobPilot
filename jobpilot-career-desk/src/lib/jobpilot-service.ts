@@ -294,6 +294,7 @@ function parseJob(value: unknown, profile: ProfileData): JobListing | null {
     publishedAt: readString(value, "publishedAt"),
     expiresAt: readNumber(value, "expiresAt", 0) ?? 0,
     minimumYears: readNumber(value, "minimumYears", null) ?? undefined,
+    dailyListing: value["dailyListing"] === true,
     salary: {
       disclosure: payText ? "disclosed" : "undisclosed",
       minLpa: converted?.lowLpa ?? null,
@@ -318,6 +319,8 @@ function parseDiagnostics(value: unknown): SourceDiagnostic[] {
   for (const item of value) {
     if (!isRecord(item)) continue;
     sources.push({
+      asOf: readString(item, "asOf"),
+      partial: item["partial"] === true,
       id: readString(item, "id"),
       label: readString(item, "label", readString(item, "id")),
       ok: item["ok"] === true,

@@ -11,13 +11,13 @@ const secret = 'demo-portal-token-not-real';
 const location = 'Bengaluru, Karnataka, India';
 const day = 86400000;
 
-function publicPage() {
+function publicPage(minimum = 3) {
   const job = {
     _id: 'one', headline: 'Data Engineer', publicUrl: 'https://cutshort.io/job/one', remoteType: 'remote_not_okay',
     locations: [location], locationsText: location, allSkills: ['SQL'],
     jobFactSummary: {companyName:'Local employer', postedDate:new Date(Date.now() - day).toISOString()},
     salaryRangeText: '₹20L - ₹26L / yr', salaryRange: {currency:'INR', min:2000000, max:2600000},
-    expRange: {min: 2, minVanity: 3, max: 6}, sanitizedComment: '<p>Work with data</p>'
+    expRange: {min: 0, minVanity: minimum, max: 6}, sanitizedComment: '<p>Work with data</p>'
   };
   const confirm = {salaryRange:{...job.salaryRange, min:1000000, minVanity:2000000}};
   const jobs = [{}, {remoteType:'remote_okay'}, {locations:[location, 'Delhi']}, {salaryRangeText:'Upto ₹26L / yr'},
@@ -39,7 +39,7 @@ function details(id) {
 
 function responseFor(url) {
   const engine = url.searchParams.get('engine');
-  const base = {title:'Backend Developer',company_name:'Example',job_id:'123',location,
+  const base = {title:'Backend Developer',company_name:'Example',job_id:'123',location,experience:{min:0},
     date:new Date().toISOString(), link:'https://www.linkedin.com/jobs/view/123'};
   if (engine==='linkedin_jobs') return {jobs:[base, {...base,job_id:'124'}, {...base,job_id:'125'}, {...base,location:'Mumbai'}]};
   if (engine==='linkedin_job_details') {
@@ -61,12 +61,12 @@ function responseFor(url) {
   throw new Error('Unexpected search');
 }
 
-async function fixture(t, denied=false) {
+async function fixture(t, denied=false, minimum=3) {
   const calls = [];
   const jobsService = createJobsService({ searchApiKey:'', fetchImpl:async (value,init)=>{
     const url = new URL(value);
     calls.push({url,init});
-    if (url.hostname==='cutshort.io') return new Response(url.pathname.startsWith('/jobs/') ? publicPage() : details(url.pathname.split('/').pop()));
+    if (url.hostname==='cutshort.io') return new Response(url.pathname.startsWith('/jobs/') ? publicPage(minimum) : details(url.pathname.split('/').pop()));
     if (url.hostname!=='www.searchapi.io') throw new Error('No board fixture');
     if (denied) return new Response('private '+secret, {status:401});
     return Response.json(responseFor(url));
@@ -127,14 +127,14 @@ test('provider rejection exposes no credentials and does not block independent l
 test('real Jobs UI connects all three sources without saving the key and disconnects', {timeout:40000},async t=>{
   const executable=findBrowser();
   if (!executable) return t.skip('Requires Chromium');
-  const {base}=await fixture(t);
+  const {base}=await fixture(t,false,0);
   const browser=await chromium.launch({executablePath:executable.path, headless:true});
   t.after(()=>browser.close());
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(12000);
   await page.goto(base+'/jobs');
   await page.getByText('2 Bangalore matches found.').waitFor();
-  await page.locator('summary').filter({hasText:'Connect LinkedIn'}).click();
+  await page.locator('summary').filter({hasText:'Extra searches with SearchApi'}).click();
   await page.getByLabel('SearchApi key').fill(secret);
   await page.getByRole('button',{name:'Connect and search'}).click();
   await page.getByText('5 Bangalore matches found.').waitFor();

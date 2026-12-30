@@ -203,7 +203,8 @@ test('discovery combines feeds, deduplicates URLs and does not send a profile or
   assert.equal(payload.results.find(j=>j.source==='Greenhouse').applicationUrl,'https://jobs.example.test/0');
   assert.ok(payload.results.every(isBangaloreJob));
   assert.ok(payload.results.some(j=>j.applicationUrl.endsWith('/application')));
-  assert.equal(calls.filter(url=>!url.startsWith('https://cutshort.io/')).length,6);
+  assert.equal(calls.filter(url=>!url.startsWith('https://cutshort.io/')).length,7);
+  assert.equal(calls.filter(url=>url.endsWith('/day.json')).length,1);
   const callCount=calls.length;
   assert.doesNotMatch(calls.join(' '),/Sana|sana|Pune|Python|example\.test/);
   await jobsService.discover();

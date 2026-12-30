@@ -50,7 +50,7 @@ export function qualifyingJob(job: JobListing) {
 }
 
 export function automaticMatch(job: JobListing) {
-  return qualifyingJob(job) && !job.experienceGap;
+  return qualifyingJob(job) && !job.experienceGap && !job.checkExperience;
 }
 
 export function payStatus(job: JobListing): PayStatus {

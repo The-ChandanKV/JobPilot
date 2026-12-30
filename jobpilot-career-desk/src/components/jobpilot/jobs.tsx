@@ -7,7 +7,7 @@ import { useJobPilot } from "./provider";
 import { PortalConnection } from "./portals";
 import { EmptyState, Notice, PageHeader, Pill, SectionTitle } from "./shared";
 import { automaticMatch, qualifyingJob, isBangaloreJob, payLabel, payStatus, safeHttpsUrl } from "@/lib/jobpilot-policy";
-import { experienceNote } from "@/lib/experience";
+import { compensationNote, experienceNote } from "@/lib/experience";
 import type { JobListing } from "@/lib/jobpilot-types";
 
 
@@ -27,7 +27,7 @@ function Matches() {
   const count = searchMeta?.sources.reduce((total, source) => total + source.count, 0) ?? 0;
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="max-w-xl text-slate-600">JobPilot checks employer boards hourly and job portals every six hours while open. Cutshort is included automatically.</p>
+      <p className="max-w-xl text-slate-600">Fresher openings appear first. Jobs with unclear experience requirements are listed separately.</p>
       <Button variant="outline" onClick={() => discover()} disabled={busy}><RefreshCw className={busy ? "animate-spin" : ""} /> Refresh listings</Button>
     </div>
     <PortalConnection />
@@ -35,7 +35,7 @@ function Matches() {
     {searchMeta && <details className="text-xs text-slate-600">
       <summary className="cursor-pointer">{count} listings checked · {searchMeta.sources.filter(source => source.ok).length} of {searchMeta.sources.length} feeds available</summary>
       <div className="mt-2 flex flex-wrap gap-3">{searchMeta.sources.map(source =>
-        <span key={source.id}>{source.label} · {source.ok ? source.count : "Unavailable"}</span>)}</div>
+          <span key={source.id}>{source.label} · {source.ok ? source.count : "Unavailable"}{source.partial ? " (partial)" : ""}</span>)}</div>
     </details>}
   </div>;
 }
@@ -86,21 +86,25 @@ export function JobsPage() {
   const [url, setUrl] = useState("");
   const submitted = new Set(workspace.applications.filter(item => item.stage !== "saved").map(item => item.jobId));
   const higher = workspace.jobs.filter(job => job.experienceGap && qualifyingJob(job) && !submitted.has(job.id));
+  const uncertain = workspace.jobs.filter(job => job.checkExperience && qualifyingJob(job) && !submitted.has(job.id));
+  const check = mode === "Check experience";
   const review = mode === "More experience";
-  const jobs = review ? higher : workspace.jobs.filter(job => mode === "Matches" ? automaticMatch(job) && !submitted.has(job.id)
+  const jobs = check ? uncertain : review ? higher : workspace.jobs.filter(job => mode === "Matches" ? automaticMatch(job) && !submitted.has(job.id)
     : job.id.startsWith("local-role-") && isBangaloreJob(job));
+  const freshers = mode === "Matches" && jobs.length > 0 && jobs.every(job => job.minimumYears === 0);
   const selectedUrl = safeHttpsUrl(url.trim());
 
   return <>
     <PageHeader eyebrow="Discover jobs" title="Bangalore technical jobs above ₹15 LPA" description="Only roles based in Bangalore (Bengaluru) qualify. Remote, multi-city and unspecified locations are excluded. Open a match to prepare a one-page resume. You submit on the employer site." />
     <section className="mb-6 space-y-4 rounded-xl border bg-white p-5 text-sm shadow-sm">
       <div className="flex flex-wrap gap-2">
-        {["Matches", ...(higher.length || review ? ["More experience"] : []), "Manual entry", "Import URL"].map(label =>
+        {["Matches", ...(uncertain.length || check ? ["Check experience"] : []), ...(higher.length || review ? ["More experience"] : []), "Manual entry", "Import URL"].map(label =>
           <Button key={label} variant={mode === label ? "default" : "outline"} aria-pressed={mode === label} onClick={() => setMode(label)}>
-            {label}{label === "More experience" && " (" + higher.length + ")"}
+            {label}{label === "More experience" && " (" + higher.length + ")"}{label === "Check experience" && " (" + uncertain.length + ")"}
           </Button>)}
       </div>
       <div hidden={mode !== "Matches"}><Matches /></div>
+      {check && <Notice tone="info">These postings meet the pay and city filters. Check whether the employer accepts freshers before preparing a resume.</Notice>}
       {review && <Notice tone="warn">These roles ask for more experience than your resume shows. Review the requirements before preparing a PDF.</Notice>}
       <div hidden={mode !== "Manual entry"}><ManualForm /></div>
       <div hidden={mode !== "Import URL"} className="space-y-3">
@@ -111,7 +115,7 @@ export function JobsPage() {
       </div>
     </section>
     <div className="mb-2 flex flex-wrap justify-between gap-2">
-      <SectionTitle title={review ? "Roles requiring more experience" : mode === "Matches" ? "Ready to prepare" : "Your added roles"} hint={jobs.length + " roles"} />
+      <SectionTitle title={check ? "Experience needs review" : review ? "Roles requiring more experience" : freshers ? "Open to freshers" : mode === "Matches" ? "Ready to prepare" : "Your added roles"} hint={jobs.length === 1 ? "1 role" : jobs.length + " roles"} />
     </div>
     {!jobs.length && <EmptyState title={mode === "Matches" && higher.length ? "No matches at your experience level yet" : "No matching roles"} description="New matches appear here as listings refresh. You can also import a posting." />}
     <div className="grid gap-4 md:grid-cols-2">
@@ -123,11 +127,16 @@ export function JobsPage() {
                 " · " + new Date(job.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
           </div>
           <div><h2 className="text-lg font-semibold">{job.title}</h2><p>{job.company} · {job.location}</p></div>
-          {job.minimumYears !== undefined && <p className={job.experienceGap ? "text-amber-800" : "text-slate-600"}>{experienceNote(job)}</p>}
+          {job.minimumYears === 0 ? <div><Pill tone="success">Open to freshers</Pill></div> :
+            job.minimumYears !== undefined && <p className={job.experienceGap ? "text-amber-800" : "text-slate-600"}>{experienceNote(job)}</p>}
           <p className="line-clamp-3 flex-1 text-slate-600">{job.summary}</p>
-          <p className="text-xs">{job.pay?.posted.text || "No posted pay found"}
-            {qualifyingJob(job) && job.pay?.converted && <span className="ml-2 text-slate-500">· ₹{job.pay.converted.lowLpa} LPA conservative minimum</span>}
+          <p className="text-xs">{job.dailyListing && job.pay?.converted
+            ? "Advertised pay · ₹" + job.pay.converted.lowLpa + (job.pay.converted.highLpa !== job.pay.converted.lowLpa ? "–" + job.pay.converted.highLpa : "") + " LPA"
+            : job.pay?.posted.text || "No posted pay found"}
+            {!job.dailyListing && qualifyingJob(job) && job.pay?.converted && <span className="ml-2 text-slate-500">· ₹{job.pay.converted.lowLpa} LPA advertised minimum</span>}
           </p>
+          {compensationNote(job) && <p className="text-xs leading-5 text-amber-800">{compensationNote(job)}</p>}
+          {job.dailyListing && job.sourceUrl && <a className="font-medium text-sky-800 underline" target="_blank" rel="noopener noreferrer" href={job.sourceUrl}>View original on {job.source}</a>}
           <Button variant="outline" onClick={() => { selectJob(job.id); setActiveView("application"); }}>{mode === "Matches" ? "Prepare application" : "Review role"} <ArrowRight /></Button>
         </article>
       ))}

@@ -35,7 +35,7 @@ export function experienceMonths(profile: Pick<ProfileData, "experienceYears" | 
 
 export function jobMinimumYears(job: Pick<JobListing, "title" | "description" | "minimumYears">) {
   if (typeof job.minimumYears === "number" && job.minimumYears >= 0 && job.minimumYears <= 60) return job.minimumYears;
-  const duration = /\b(\d{1,2}(?:\.\d+)?)\s*(\+|(?:[-–—]|to)\s*\d{1,2}(?:\.\d+)?)?\s*(?:years?|yrs?)\b/gi;
+  const duration = /\b(\d{1,2}(?:\.\d+)?)\s*(\+|plus|(?:[-–—]|to)\s*\d{1,2}(?:\.\d+)?\+?)?\s*(?:years?|yrs?)\b/gi;
   for (const line of [job.title, ...(typeof job.description === "string" ? job.description.split("\n") : [])]) {
     for (const match of line.matchAll(duration)) {
       const before = line.slice(Math.max(0, match.index - 65), match.index);
@@ -50,13 +50,24 @@ export function jobMinimumYears(job: Pick<JobListing, "title" | "description" | 
       }
     }
   }
+  const text = job.title + "\n" + (job.description || "");
+  if (/\b(?:no freshers|freshers? (?:are )?not|not (?:open to|for) freshers|senior|principal|staff engineer|technical lead)\b/i.test(job.title) ||
+      /\b(?:no freshers|freshers? (?:are )?not|not (?:open to|for) freshers)\b/i.test(text)) return undefined;
+  if (/\b(?:freshers?|new grad(?:uate)?s?|recent graduates?)\b/i.test(job.title) ||
+      /\b(?:(?:freshers?|new grad(?:uate)?s?|recent graduates?) (?:are )?(?:welcome|eligible|ok|encouraged|can apply|may apply)|open to (?:freshers?|new grad(?:uate)?s?)|no (?:prior |previous |minimum |work )?experience (?:is )?(?:needed|required)|experience\s*:\s*freshers?|welcome applicants at all career stages)\b/i.test(text)) return 0;
   return undefined;
+}
+
+export function compensationNote(job: JobListing) {
+  const text = job.description ?? "";
+  return /\bequity\b/i.test(text) && /\bcash (?:pay|and equity|compensation)\b/i.test(text)
+    ? "The posting mentions cash and equity. Confirm the cash offer for freshers with the employer." : "";
 }
 
 export function experienceNote(job: JobListing) {
   const minimum = job.minimumYears;
   if (minimum === undefined) return "";
-  const required = minimum === 0 ? "No prior experience required" : minimum + (minimum === 1 ? " year" : " years") + " minimum";
+  const required = minimum === 0 ? "Open to freshers" : minimum + (minimum === 1 ? " year" : " years") + " minimum";
   if (job.profileMonths === undefined) return required;
   const years = Math.floor(job.profileMonths / 12);
   const rest = job.profileMonths % 12;

@@ -67,7 +67,10 @@ export function withLocalMatch(job: JobListing, profile: ProfileData) {
   const minimumYears = jobMinimumYears(job);
   const profileMonths = experienceMonths(profile);
   const experienceGap = minimumYears !== undefined && profileMonths !== undefined && minimumYears * 12 > profileMonths;
-  return { ...job, minimumYears, profileMonths, experienceGap, skills: terms, matchedSkills: matched, missingSkills: missing, match: score };
+  // Without a work history, show only explicit fresher openings by default.
+  const checkExperience = !experienceGap && minimumYears !== 0 && !job.id?.startsWith("local-role-") &&
+    (profileMonths === undefined || (minimumYears === undefined && (profileMonths < 12 || !!job.dailyListing)));
+  return { ...job, minimumYears, profileMonths, experienceGap, checkExperience, skills: terms, matchedSkills: matched, missingSkills: missing, match: score };
 }
 
 export interface ResumeChangeReview {

@@ -52,6 +52,8 @@ export interface SalaryInfo {
 }
 
 export interface JobListing {
+  dailyListing?: boolean;
+  checkExperience?: boolean;
   minimumYears?: number | undefined;
   profileMonths?: number | undefined;
   experienceGap?: boolean;
@@ -158,6 +160,8 @@ export interface BackendStatus {
 }
 
 export interface SourceDiagnostic {
+  asOf?: string;
+  partial?: boolean;
   id: string;
   label: string;
   ok: boolean;

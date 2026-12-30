@@ -7,9 +7,9 @@ import { useJobPilot } from "./provider";
 import { Notice } from "./shared";
 
 const sites = [
-  { name: "LinkedIn", url: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer&location=Bengaluru%2C%20Karnataka%2C%20India&f_WT=1%2C3" },
-  { name: "Naukri", url: "https://www.naukri.com/software-engineer-jobs-in-bangalore" },
-  { name: "Indeed", url: "https://in.indeed.com/jobs?q=software+engineer&l=Bengaluru%2C+Karnataka" },
+  { name: "LinkedIn", url: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer&location=Bengaluru%2C%20Karnataka%2C%20India&f_WT=1%2C3&f_E=1%2C2" },
+  { name: "Naukri", url: "https://www.naukri.com/software-engineer-jobs-in-bangalore?experience=0" },
+  { name: "Indeed", url: "https://in.indeed.com/jobs?q=software+engineer+fresher&l=Bengaluru%2C+Karnataka" },
 ];
 
 export function PortalConnection() {
@@ -20,6 +20,8 @@ export function PortalConnection() {
   const busy = saving || searchState === "searching";
   const feeds = searchMeta?.sources.filter(source => sites.some(site => site.name === source.id)) ?? [];
   const failed = feeds.filter(source => !source.ok);
+  const daily = searchMeta?.sources.filter(source => source.id.startsWith("daily-")) ?? [];
+  const date = daily.find(source => source.asOf)?.asOf;
 
   async function update(key: string) {
     if (busy) return;
@@ -46,12 +48,33 @@ export function PortalConnection() {
     void update(key.trim());
   }
 
-  return <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+  return <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <strong>Daily job listings</strong>
+      <span className="text-xs font-medium text-emerald-800">Free · No API key needed</span>
+    </div>
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      {sites.map(site => {
+        const feed = daily.find(source => source.id === "daily-" + site.name.toLowerCase());
+        return <div key={site.name} className="rounded-md border bg-white px-3 py-2">
+          <a href={site.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-sky-800">
+            {site.name}<ArrowUpRight className="size-3.5" />
+          </a>
+          <p className="text-xs text-slate-600">{feed?.ok ? feed.count + " checked" + (feed.partial ? " · partial" : "") :
+            busy ? "Checking…" : "Feed unavailable"}</p>
+        </div>;
+      })}
+    </div>
+    <p className="text-xs leading-5 text-slate-600">
+      <a className="underline" href="https://jobs.kelvanic.com/" target="_blank" rel="noopener noreferrer">Broadsheet</a>
+      {date ? " · " + date + " · " : " · "}Counts include Bangalore technical listings before pay and experience checks.
+      Coverage varies by day. Portal links open broader fresher searches.
+    </p>
     <details>
       <summary className="cursor-pointer text-sm font-medium">
-        {configured ? "Manage" : "Connect"} LinkedIn, Naukri and Indeed
+        {configured ? "Manage SearchApi" : "Extra searches with SearchApi"}
         <span className="ml-2 inline-block text-xs font-normal text-slate-600">
-          {configured ? (busy ? "Checking…" : feeds.filter(source => source.ok).length + " of 3 available") : "Optional · SearchApi key required"}
+          {configured ? (busy ? "Checking…" : feeds.filter(source => source.ok).length + " of 3 available") : "Optional · may incur charges"}
         </span>
       </summary>
       <div className="mt-3 space-y-3">
@@ -68,11 +91,6 @@ export function PortalConnection() {
               </div>
               <p className="text-xs text-slate-600">The local server keeps this key in memory until you disconnect or restart it. Your resume stays on this device.</p>
             </form>}
-        <p className="text-xs text-slate-600">You can also browse Bangalore searches directly. External sites may include jobs outside your filters.</p>
-        <div className="flex flex-wrap gap-4">{sites.map(site =>
-          <a key={site.name} href={site.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-sky-800">
-            {site.name}<ArrowUpRight className="size-3.5" />
-          </a>)}</div>
       </div>
     </details>
     {error && <Notice tone="danger">{error}</Notice>}

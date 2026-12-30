@@ -213,6 +213,7 @@ export function ResumeStudioPage() {
                           {job.title} — {job.company}
                           {job.isSample ? " (sample)" : ""}
                           {job.experienceGap ? " (more experience required)" : ""}
+                          {job.checkExperience ? " (check experience)" : ""}
                         </option>
                       ))}
                     </select>

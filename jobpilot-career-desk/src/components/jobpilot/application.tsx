@@ -7,7 +7,7 @@ import { EmptyState, Notice, PageHeader, SectionTitle } from "./shared";
 import { PayBadge } from "./jobs";
 import type { CompileOutcome, JobListing } from "@/lib/jobpilot-types";
 import { automaticMatch, qualifyingJob, employerDestination, isJobPayReady, payStatus, safeHttpsUrl, verifiedPdf } from "@/lib/jobpilot-policy";
-import { experienceNote } from "@/lib/experience";
+import { compensationNote, experienceNote } from "@/lib/experience";
 import { stageApplication } from "@/lib/browser-helper";
 import { hasResumeFacts, draftSourceKey } from "@/lib/jobpilot-tailor";
 import { downloadBase64Pdf, pdfFileName } from "./resume";
@@ -20,6 +20,7 @@ function PayReview({ job }: { job: JobListing }) {
   return <section className="space-y-3 rounded-xl border bg-white p-5 shadow-sm">
     <SectionTitle title="Pay evidence" hint="Strictly above ₹15 LPA" />
     <PayBadge job={job} />
+    {compensationNote(job) && <Notice tone="warn">{compensationNote(job)}</Notice>}
     <p>{pay?.summary || "Pay analysis unavailable. Add this job again to check the evidence."}</p>
     {pay && <>
       {pay.evidence.map(item => <p key={item.label + item.detail}><strong>{item.label}</strong> · {item.detail}</p>)}
@@ -112,6 +113,8 @@ export function ApplicationPage() {
     <div className="grid items-start gap-5 text-sm leading-relaxed lg:grid-cols-2">
       <div className="min-w-0 space-y-5">
         <PayReview job={job} />
+        {job.minimumYears === 0 && <Notice tone="success">{experienceNote(job)}</Notice>}
+        {job.checkExperience && <Notice tone="warn">Fresher eligibility is unconfirmed. Review the original posting first. Autofill is off.</Notice>}
         {job.experienceGap && <Notice tone="warn" title={experienceNote(job)}>
           This role asks for more experience. You can prepare a PDF manually for review. Autofill is off.
         </Notice>}
